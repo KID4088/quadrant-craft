@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 人生重启 · RPG 游戏化控制台 &amp; 视觉专注桌面｜象限造物</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  body.theme-dark {
+    --rpg-bg: #111316;
+    --rpg-card: #191C21;
+    --rpg-card-2: #21262D;
+    --rpg-border: #2C323B;
+    --rpg-fg: #F3EFE6;
+    --rpg-sub: #9AA1AC;
+    --rpg-gold: #E0A43B;
+    --rpg-emerald: #44B78B;
+    --rpg-red: #E06A52;
+    background: var(--rpg-bg);
+    color: var(--rpg-fg);
+  }
+  body.theme-paper {
+    --rpg-bg: #F6F4EF;
+    --rpg-card: #FFFFFF;
+    --rpg-card-2: #EDE9E0;
+    --rpg-border: #D9D3C7;
+    --rpg-fg: #181715;
+    --rpg-sub: #6C675E;
+    --rpg-gold: #B7791F;
+    --rpg-emerald: #2F6E56;
+    --rpg-red: #C84B31;
+    background: var(--rpg-bg);
+    color: var(--rpg-fg);
+  }
+  body.theme-dark .qc-topbar {
+    background: rgba(17, 19, 22, 0.94);
+    border-bottom-color: var(--rpg-border);
+    color: var(--rpg-fg);
+  }
+  body.theme-dark .qc-nav-links a { color: var(--rpg-sub); }
+  body.theme-dark .qc-nav-links a:hover, body.theme-dark .qc-nav-links a.active { color: #fff; }
+  body.theme-dark .qc-brand-mark { border-color: #fff; }
+  body.theme-dark .qc-brand-mark i { border-color: #fff; }
+
+  .rpg-wrap {
+    max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px;
+    display: grid; grid-template-columns: 330px 1fr 330px; gap: 18px; align-items: start;
+  }
+  .rpg-panel {
+    background: var(--rpg-card); border: 1px solid var(--rpg-border);
+    border-radius: 10px; padding: 18px;
+  }
+  .rpg-h {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--rpg-border);
+  }
+  .rpg-h h2 { margin: 0; font-size: 13.5px; letter-spacing: 0.04em; font-weight: 700; }
+  .rpg-mono { font-family: var(--font-mono); font-size: 12px; color: var(--rpg-sub); }
+
+  .hero-stat { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .lv-orb {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--rpg-gold), #B67418);
+    color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; flex-shrink: 0;
+  }
+  .lv-orb small { font-size: 10px; line-height: 1; opacity: 0.8; }
+  .lv-orb span { font-size: 24px; line-height: 1.05; font-family: var(--font-mono); }
+  .xp-bar { height: 9px; border-radius: 99px; background: var(--rpg-card-2); overflow: hidden; margin-top: 6px; border: 1px solid var(--rpg-border); }
+  .xp-fill { height: 100%; background: var(--rpg-gold); transition: width 0.3s ease; }
+  .gold-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 99px;
+    background: rgba(224,164,59,0.14); border: 1px solid rgba(224,164,59,0.4);
+    color: var(--rpg-gold); font-size: 12.5px; font-weight: 700; font-family: var(--font-mono);
+  }
+  #radar-cv { width: 100%; height: auto; display: block; margin: 10px auto 6px; }
+  .attr-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
+  .attr-chip {
+    background: var(--rpg-card-2); border: 1px solid var(--rpg-border);
+    border-radius: 6px; padding: 5px 2px; font-size: 11px;
+  }
+  .attr-chip strong { display: block; font-family: var(--font-mono); color: var(--rpg-gold); font-size: 13px; }
+
+  /* 任务列表 */
+  .quest-add { display: grid; grid-template-columns: 1fr 90px 76px; gap: 8px; margin-bottom: 14px; }
+  .rpg-inp {
+    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--rpg-border);
+    background: var(--rpg-card-2); color: var(--rpg-fg); font-size: 13px; font-family: inherit;
+  }
+  .rpg-inp:focus { outline: none; border-color: var(--rpg-gold); }
+  .quest-list { display: flex; flex-direction: column; gap: 8px; }
+  .q-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px; border-radius: 8px;
+    background: var(--rpg-card-2); border: 1px solid var(--rpg-border);
+    transition: all 0.16s ease;
+  }
+  .q-item.done { opacity: 0.52; text-decoration: line-through; }
+  .q-chk {
+    width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--rpg-gold);
+    background: transparent; color: #111; font-weight: 900; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .q-item.done .q-chk { background: var(--rpg-gold); }
+  .q-body { flex: 1; min-width: 0; }
+  .q-title { font-size: 13.5px; font-weight: 600; }
+  .q-meta { font-size: 11.5px; color: var(--rpg-sub); font-family: var(--font-mono); margin-top: 2px; }
+  .q-del { background: none; border: none; color: var(--rpg-sub); cursor: pointer; font-size: 15px; padding: 2px 6px; }
+  .q-del:hover { color: var(--rpg-red); }
+
+  /* 专注白噪音番茄钟 */
+  .timer-display {
+    font-family: var(--font-mono); font-size: 46px; font-weight: 800; text-align: center;
+    letter-spacing: 0.04em; color: var(--rpg-gold); padding: 14px 0 8px;
+  }
+  .noise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .noise-btn {
+    padding: 8px; border-radius: 6px; border: 1px solid var(--rpg-border);
+    background: var(--rpg-card-2); color: var(--rpg-fg); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .noise-btn.active { border-color: var(--rpg-emerald); background: rgba(68,183,139,0.16); color: var(--rpg-emerald); }
+
+  /* 焦虑粉碎机 */
+  .shred-area { width: 100%; min-height: 76px; resize: vertical; margin-bottom: 8px; }
+  .shred-anim { animation: shredOut 0.45s ease forwards; }
+  @keyframes shredOut {
+    0% { opacity: 1; transform: scale(1); filter: blur(0); }
+    100% { opacity: 0; transform: scale(0.92) translateY(8px); filter: blur(6px); }
+  }
+
+  /* 能量热力格 */
+  .heat-grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 8px; }
+  .heat-cell { aspect-ratio: 1; border-radius: 3px; background: var(--rpg-card-2); border: 1px solid var(--rpg-border); }
+  .heat-cell.l1 { background: rgba(224,164,59,0.32); border-color: rgba(224,164,59,0.4); }
+  .heat-cell.l2 { background: rgba(224,164,59,0.62); border-color: rgba(224,164,59,0.7); }
+  .heat-cell.l3 { background: var(--rpg-gold); border-color: var(--rpg-gold); }
+
+  .shop-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 6px; background: var(--rpg-card-2);
+    border: 1px solid var(--rpg-border); margin-bottom: 6px; font-size: 12.5px;
+  }
+
+  @media (max-width: 1080px) {
+    .rpg-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="theme-dark">
+  <header class="qc-topbar">
+    <a class="qc-brand" href="../">
+      <span class="qc-brand-mark" aria-hidden="true"><i></i><i class="fill"></i><i></i><i></i></span>
+      <span>象限造物</span>
+      <span class="qc-brand-en">LIFE RPG 2027</span>
+    </a>
+    <nav class="qc-nav-links">
+      <a href="../">工作台首页</a>
+      <a href="../card-factory/">卡片工厂</a>
+      <a class="active" href="./">2027人生RPG</a>
+      <a href="../winter-camp/">寒假打印舱</a>
+      <a href="../skill-vault/">AI Skill工作流</a>
+    </nav>
+    <div class="qc-nav-right">
+      <button id="btn-theme" class="qc-btn qc-btn-sm" type="button">切换浅纸色</button>
+      <span id="lic-badge" class="qc-badge">试玩体验</span>
+      <button id="btn-open-lic" class="qc-btn qc-btn-accent qc-btn-sm" type="button">激活卡密</button>
+    </div>
+  </header>
+
+  <main class="rpg-wrap">
+    <!-- 左栏：角色状态舱与五维雷达 -->
+    <aside class="rpg-panel">
+      <div class="rpg-h">
+        <h2>角色状态舱 · 2027 ARCHIVE</h2>
+        <span class="gold-pill" id="gold-display">🪙 120</span>
+      </div>
+
+      <div class="hero-stat">
+        <div class="lv-orb"><small>LV</small><span id="lv-num">3</span></div>
+        <div style="flex:1;min-width:0;">
+          <input id="inp-hero-name" class="rpg-inp" style="width:100%;font-weight:700;padding:4px 8px;margin-bottom:3px;" value="林序 · 独立构建者">
+          <div class="rpg-mono" id="xp-text">XP 140 / 300</div>
+          <div class="xp-bar"><div id="xp-fill" class="xp-fill" style="width:46%;"></div></div>
+        </div>
+      </div>
+
+      <canvas id="radar-cv" width="290" height="240"></canvas>
+      <div class="attr-chips" id="attr-chips"></div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--rpg-border);">
+        <div class="rpg-h" style="margin-bottom:8px;padding-bottom:6px;">
+          <h2>28 天能量热力格</h2>
+          <span class="rpg-mono" id="streak-text">连续 5 天</span>
+        </div>
+        <div class="heat-grid" id="heat-grid"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+        <button id="btn-export-card" class="qc-btn qc-btn-accent" type="button">导出 3:4 周报战绩卡 PNG</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-backup" class="qc-btn qc-btn-sm" style="flex:1;" type="button">导出存档JSON</button>
+          <button id="btn-reset" class="qc-btn qc-btn-sm" type="button">重置</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中栏：2027 主线战役 & 每日悬赏 -->
+    <section class="rpg-panel">
+      <div class="rpg-h">
+        <h2>2027 主线战役 &amp; 每日悬赏</h2>
+        <span class="rpg-mono" id="quest-summary">已完成 0 / 0</span>
+      </div>
+
+      <div class="quest-add">
+        <input id="inp-q-title" class="rpg-inp" type="text" placeholder="添加新任务（如：深度阅读 25 分钟）">
+        <select id="sel-q-attr" class="rpg-inp">
+          <option value="INT">智力 INT</option>
+          <option value="VIT">体能 VIT</option>
+          <option value="CRE">创造 CRE</option>
+          <option value="GLD">财富 GLD</option>
+          <option value="MND">心力 MND</option>
+        </select>
+        <button id="btn-add-q" class="qc-btn qc-btn-primary" type="button">+ 添加</button>
+      </div>
+
+      <div id="quest-list" class="quest-list"></div>
+
+      <!-- ADHD 焦虑粉碎机 -->
+      <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--rpg-border);">
+        <div class="rpg-h" style="margin-bottom:8px;padding-bottom:6px;">
+          <h2>ADHD 焦虑粉碎机（Brain-Dump Shredder）</h2>
+          <span class="rpg-mono">清空念头 +10 心力 XP</span>
+        </div>
+        <textarea id="shred-input" class="rpg-inp shred-area" placeholder="把脑子里所有让人烦躁、分心或完美主义的念头都倒在这里……点击粉碎即可放空大脑。"></textarea>
+        <button id="btn-shred" class="qc-btn qc-btn-sm" type="button">立即粉碎杂念（+10 MND）</button>
+      </div>
+    </section>
+
+    <!-- 右栏：Web Audio 合成白噪音番茄钟 & 奖励酒馆 -->
+    <aside style="display:flex;flex-direction:column;gap:18px;">
+      <section class="rpg-panel">
+        <div class="rpg-h">
+          <h2>视觉专注桌面 · 合成白噪音</h2>
+          <span class="rpg-mono">零外部MP3</span>
+        </div>
+        <div class="timer-display" id="timer-display">25:00</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;">
+          <button id="btn-t-25" class="qc-btn qc-btn-sm" type="button">25分</button>
+          <button id="btn-t-45" class="qc-btn qc-btn-sm" type="button">45分</button>
+          <button id="btn-t-toggle" class="qc-btn qc-btn-primary qc-btn-sm" type="button">开始专注</button>
+          <button id="btn-t-reset" class="qc-btn qc-btn-sm" type="button">复位</button>
+        </div>
+        <div class="noise-grid">
+          <button class="noise-btn" data-noise="brown" type="button">🌊 深海棕噪</button>
+          <button class="noise-btn" data-noise="rain" type="button">🌧 屋檐细雨</button>
+          <button class="noise-btn" data-noise="pulse" type="button">⚡ 40Hz 专注波</button>
+          <button class="noise-btn" data-noise="fire" type="button">🔥 暖夜篝火</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--rpg-sub);">
+          <span>音量</span>
+          <input id="rng-vol" type="range" min="0" max="1" step="0.02" value="0.28" style="flex:1;">
+        </div>
+      </section>
+
+      <section class="rpg-panel">
+        <div class="rpg-h">
+          <h2>奖励酒馆 · 防崩盘兑换</h2>
+          <span class="rpg-mono">用金币合法休息</span>
+        </div>
+        <div id="shop-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="../shared/cdk-verifier.js"></script>
+  <script src="../shared/cdk-digests.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PRODUCT_ID = 'life-rpg';
+      var STORE_KEY = 'qc_life_rpg_state_v1';
+
+      var ATTR_META = {
+        INT: { label: '智力', color: '#58A6FF' },
+        VIT: { label: '体能', color: '#44B78B' },
+        CRE: { label: '创造', color: '#C68BFF' },
+        GLD: { label: '财富', color: '#E0A43B' },
+        MND: { label: '心力', color: '#E06A52' }
+      };
+
+      var SHOP_ITEMS = [
+        { id: 'coffee', name: '☕ 手冲咖啡 + 发呆 20 分钟', cost: 40 },
+        { id: 'walk', name: '🚶 无目的散步听半小时播客', cost: 30 },
+        { id: 'ep', name: '🎬 安心看一集喜欢的纪录片/剧集', cost: 70 },
+        { id: 'treat', name: '🍜 犒劳自己一顿想吃的正餐', cost: 120 }
+      ];
+
+      function defaultState() {
+        return {
+          heroName: '林序 · 独立构建者',
+          xp: 140,
+          level: 3,
+          gold: 120,
+          attrs: { INT: 28, VIT: 19, CRE: 34, GLD: 24, MND: 22 },
+          heat: [0,1,2,1,3,2,1,0,2,3,2,1,2,3,2,1,0,1,2,2,3,2,1,2,3,2,1,2],
+          theme: 'dark',
+          quests: [
+            { id: 'q1', title: '完成一个最小可用功能模块并推送', attr: 'CRE', xp: 45, gold: 30, done: false },
+            { id: 'q2', title: '深蹲或快走 25 分钟唤醒体能', attr: 'VIT', xp: 30, gold: 20, done: false },
+            { id: 'q3', title: '梳理本周核心收入来源与支出账本', attr: 'GLD', xp: 35, gold: 25, done: false },
+            { id: 'q4', title: '精读 15 页专业书或复盘笔记', attr: 'INT', xp: 30, gold: 20, done: true },
+            { id: 'q5', title: '睡前写下明天唯一的头号任务', attr: 'MND', xp: 20, gold: 15, done: false }
+          ]
+        };
+      }
+
+      var license = window.QuadrantCDK.getStoredLicense(PRODUCT_ID);
+      var state = defaultState();
+      try {
+        var saved = localStorage.getItem(STORE_KEY);
+        if (saved && license) state = Object.assign(defaultState(), JSON.parse(saved));
+      } catch (e) {}
+
+      function persist() {
+        if (!license) return;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function hasPro() { return license && license.tier === 'pro'; }
+
+      // ---- Web Audio 合成音效与白噪音 ----
+      var audioCtx = null;
+      var noiseNode = null;
+      var noiseGain = null;
+      var activeNoise = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playChime(isLevelUp) {
+        try {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var notes = isLevelUp ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+          notes.forEach(function (freq, i) {
+            var osc = ctx.createOscillator();
+            var g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.08 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.08 + 0.28);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.08);
+            osc.stop(ctx.currentTime + i * 0.08 + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      function stopNoise() {
+        if (noiseNode) {
+          try { noiseNode.stop(); } catch (e) {}
+          try { noiseNode.disconnect(); } catch (e) {}
+          noiseNode = null;
+        }
+        activeNoise = null;
+        document.querySelectorAll('.noise-btn').forEach(function (b) { b.classList.remove('active'); });
+      }
+
+      function startNoise(kind) {
+        if (activeNoise === kind) { stopNoise(); return; }
+        stopNoise();
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        noiseGain = ctx.createGain();
+        noiseGain.gain.value = parseFloat(document.getElementById('rng-vol').value || '0.28');
+        noiseGain.connect(ctx.destination);
+
+        if (kind === 'pulse') {
+          var osc = ctx.createOscillator();
+          var lfo = ctx.createOscillator();
+          var lfoGain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = 180;
+          lfo.type = 'sine'; lfo.frequency.value = 40;
+          lfoGain.gain.value = 0.35;
+          lfo.connect(lfoGain); lfoGain.connect(noiseGain.gain);
+          osc.connect(noiseGain);
+          osc.start(); lfo.start();
+          noiseNode = { stop: function () { osc.stop(); lfo.stop(); }, disconnect: function () { osc.disconnect(); lfo.disconnect(); } };
+        } else {
+          var sr = ctx.sampleRate;
+          var len = sr * 3;
+          var buf = ctx.createBuffer(1, len, sr);
+          var data = buf.getChannelData(0);
+          var lastOut = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            if (kind === 'brown') {
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 2.8;
+            } else if (kind === 'rain') {
+              data[i] = white * 0.42;
+            } else {
+              lastOut = (lastOut + 0.045 * white) / 1.045;
+              var crackle = Math.random() > 0.9985 ? (Math.random() - 0.5) * 1.4 : 0;
+              data[i] = lastOut * 2.2 + crackle;
+            }
+          }
+          var src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          var filt = ctx.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.value = kind === 'rain' ? 1400 : (kind === 'fire' ? 520 : 380);
+          src.connect(filt); filt.connect(noiseGain);
+          src.start();
+          noiseNode = src;
+        }
+        activeNoise = kind;
+        var btn = document.querySelector('.noise-btn[data-noise="' + kind + '"]');
+        if (btn) btn.classList.add('active');
+      }
+
+      document.querySelectorAll('.noise-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          startNoise(btn.getAttribute('data-noise'));
+        });
+      });
+      document.getElementById('rng-vol').addEventListener('input', function (ev) {
+        if (noiseGain) noiseGain.gain.value = parseFloat(ev.target.value);
+      });
+
+      // ---- 番茄钟 ----
+      var timerSec = 25 * 60;
+      var timerHandle = null;
+
+      function fmtTimer(s) {
+        var m = Math.floor(s / 60), r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function renderTimer() {
+        document.getElementById('timer-display').textContent = fmtTimer(timerSec);
+      }
+
+      document.getElementById('btn-t-25').addEventListener('click', function () { clearInterval(timerHandle); timerHandle = null; timerSec = 25 * 60; document.getElementById('btn-t-toggle').textContent = '开始专注'; renderTimer(); });
+      document.getElementById('btn-t-45').addEventListener('click', function () { clearInterval(timerHandle); timerHandle = null; timerSec = 45 * 60; document.getElementById('btn-t-toggle').textContent = '开始专注'; renderTimer(); });
+      document.getElementById('btn-t-reset').addEventListener('click', function () { clearInterval(timerHandle); timerHandle = null; timerSec = 25 * 60; document.getElementById('btn-t-toggle').textContent = '开始专注'; renderTimer(); });
+      document.getElementById('btn-t-toggle').addEventListener('click', function () {
+        var btn = document.getElementById('btn-t-toggle');
+        if (timerHandle) {
+          clearInterval(timerHandle); timerHandle = null; btn.textContent = '继续专注';
+        } else {
+          btn.textContent = '暂停';
+          timerHandle = setInterval(function () {
+            if (timerSec > 0) {
+              timerSec--; renderTimer();
+            } else {
+              clearInterval(timerHandle); timerHandle = null; btn.textContent = '开始专注';
+              gainReward('MND', 35, 25);
+              window.QuadrantUI.toast('专注完成！获得 +35 XP / +25 金币');
+            }
+          }, 1000);
+        }
+      });
+
+      function xpNeed(lv) { return 180 + lv * 40; }
+
+      function gainReward(attr, xpAdd, goldAdd) {
+        state.xp += xpAdd;
+        state.gold += goldAdd;
+        state.attrs[attr] = (state.attrs[attr] || 0) + Math.round(xpAdd / 5);
+        state.heat[state.heat.length - 1] = Math.min(3, (state.heat[state.heat.length - 1] || 0) + 1);
+        var leveled = false;
+        while (state.xp >= xpNeed(state.level)) {
+          state.xp -= xpNeed(state.level);
+          state.level++;
+          leveled = true;
+        }
+        playChime(leveled);
+        if (leveled) window.QuadrantUI.toast('🎉 角色升级至 LV.' + state.level + '！');
+        persist();
+        renderAll();
+      }
+
+      // ---- 雷达图绘制 ----
+      function drawRadar(cv, w, h, dark) {
+        var ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        var cx = w / 2, cy = h / 2 + 4;
+        var R = Math.min(w, h) * 0.34;
+        var keys = ['INT', 'VIT', 'CRE', 'GLD', 'MND'];
+        var maxV = Math.max(40, Math.max.apply(null, keys.map(function (k) { return state.attrs[k] || 0; })) * 1.15);
+
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(22,22,21,0.12)';
+        ctx.lineWidth = 1;
+        [0.33, 0.66, 1].forEach(function (frac) {
+          ctx.beginPath();
+          keys.forEach(function (k, i) {
+            var ang = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+            var px = cx + Math.cos(ang) * R * frac;
+            var py = cy + Math.sin(ang) * R * frac;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.closePath(); ctx.stroke();
+        });
+
+        keys.forEach(function (k, i) {
+          var ang = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+          ctx.stroke();
+          var lx = cx + Math.cos(ang) * (R + 24);
+          var ly = cy + Math.sin(ang) * (R + 22);
+          ctx.fillStyle = dark ? '#C8CBD0' : '#4B4944';
+          ctx.font = '600 12px "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(ATTR_META[k].label + ' ' + state.attrs[k], lx, ly);
+        });
+
+        ctx.beginPath();
+        keys.forEach(function (k, i) {
+          var ang = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+          var frac = Math.min(1, (state.attrs[k] || 0) / maxV);
+          var px = cx + Math.cos(ang) * R * frac;
+          var py = cy + Math.sin(ang) * R * frac;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(224,164,59,0.26)';
+        ctx.fill();
+        ctx.strokeStyle = '#E0A43B';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+
+      function renderAll() {
+        var dark = state.theme === 'dark';
+        document.body.className = dark ? 'theme-dark' : 'theme-paper';
+        document.getElementById('btn-theme').textContent = dark ? '切换浅纸色' : '切换黑曜石';
+
+        var badge = document.getElementById('lic-badge');
+        if (license) {
+          badge.textContent = (license.tier === 'pro' ? '典藏永久版' : '标准版') + ' · ' + license.deviceTail;
+          badge.className = 'qc-badge ' + (license.tier === 'pro' ? 'pro' : 'licensed');
+        } else {
+          badge.textContent = '试玩体验（未存档）';
+          badge.className = 'qc-badge';
+        }
+
+        document.getElementById('inp-hero-name').value = state.heroName;
+        document.getElementById('lv-num').textContent = state.level;
+        var need = xpNeed(state.level);
+        document.getElementById('xp-text').textContent = 'XP ' + state.xp + ' / ' + need;
+        document.getElementById('xp-fill').style.width = Math.min(100, Math.round((state.xp / need) * 100)) + '%';
+        document.getElementById('gold-display').textContent = '🪙 ' + state.gold;
+
+        drawRadar(document.getElementById('radar-cv'), 290, 240, dark);
+
+        document.getElementById('attr-chips').innerHTML = Object.keys(ATTR_META).map(function (k) {
+          return '<div class="attr-chip"><strong>' + state.attrs[k] + '</strong><span>' + ATTR_META[k].label + '</span></div>';
+        }).join('');
+
+        document.getElementById('heat-grid').innerHTML = state.heat.map(function (v) {
+          return '<div class="heat-cell ' + (v > 0 ? 'l' + v : '') + '"></div>';
+        }).join('');
+
+        var doneCnt = state.quests.filter(function (q) { return q.done; }).length;
+        document.getElementById('quest-summary').textContent = '已完成 ' + doneCnt + ' / ' + state.quests.length;
+
+        var ql = document.getElementById('quest-list');
+        ql.innerHTML = '';
+        state.quests.forEach(function (q) {
+          var row = document.createElement('div');
+          row.className = 'q-item' + (q.done ? ' done' : '');
+          row.innerHTML =
+            '<button class="q-chk" type="button">' + (q.done ? '✓' : '') + '</button>' +
+            '<div class="q-body"><div class="q-title">' + window.QuadrantUI.escapeHtml(q.title) + '</div>' +
+            '<div class="q-meta">[' + q.attr + ' · ' + ATTR_META[q.attr].label + '] +' + q.xp + ' XP  +' + q.gold + ' 金币</div></div>' +
+            '<button class="q-del" type="button" title="删除">×</button>';
+          row.querySelector('.q-chk').addEventListener('click', function () {
+            if (!q.done) {
+              q.done = true;
+              gainReward(q.attr, q.xp, q.gold);
+            } else {
+              q.done = false;
+              persist();
+              renderAll();
+            }
+          });
+          row.querySelector('.q-del').addEventListener('click', function () {
+            state.quests = state.quests.filter(function (x) { return x.id !== q.id; });
+            persist();
+            renderAll();
+          });
+          ql.appendChild(row);
+        });
+
+        var sl = document.getElementById('shop-list');
+        sl.innerHTML = '';
+        SHOP_ITEMS.forEach(function (it) {
+          var div = document.createElement('div');
+          div.className = 'shop-item';
+          div.innerHTML = '<span>' + it.name + '</span><button class="qc-btn qc-btn-sm" type="button">' + it.cost + ' 🪙</button>';
+          div.querySelector('button').addEventListener('click', function () {
+            if (state.gold < it.cost) {
+              window.QuadrantUI.toast('金币不足，先去完成一个悬赏任务吧');
+              return;
+            }
+            state.gold -= it.cost;
+            playChime(false);
+            persist();
+            renderAll();
+            window.QuadrantUI.toast('兑换成功：请安心享受「' + it.name + '」');
+          });
+          sl.appendChild(div);
+        });
+      }
+
+      document.getElementById('btn-add-q').addEventListener('click', function () {
+        var t = document.getElementById('inp-q-title').value.trim();
+        if (!t) return;
+        var attr = document.getElementById('sel-q-attr').value;
+        state.quests.unshift({ id: 'q' + Date.now(), title: t, attr: attr, xp: 30, gold: 20, done: false });
+        document.getElementById('inp-q-title').value = '';
+        persist();
+        renderAll();
+      });
+
+      document.getElementById('inp-hero-name').addEventListener('input', function (ev) {
+        state.heroName = ev.target.value;
+        persist();
+      });
+
+      document.getElementById('btn-shred').addEventListener('click', function () {
+        var area = document.getElementById('shred-input');
+        if (!area.value.trim()) { window.QuadrantUI.toast('先写下一句杂念再粉碎吧'); return; }
+        area.classList.add('shred-anim');
+        setTimeout(function () {
+          area.value = '';
+          area.classList.remove('shred-anim');
+          gainReward('MND', 10, 8);
+          window.QuadrantUI.toast('杂念已清空，心力 +10 XP');
+        }, 440);
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'paper' : 'dark';
+        persist();
+        renderAll();
+      });
+
+      function openLic() {
+        window.QuadrantUI.openLicenseModal({
+          productId: PRODUCT_ID,
+          title: '激活 2027 人生 RPG 控制台',
+          desc: 'LR2S 标准版解锁本地永久存档与悬赏系统；LR2P 典藏版额外解锁 3:4 周报战绩卡高清导出与 JSON 备份恢复。',
+          onChange: function (lic) {
+            license = lic;
+            persist();
+            renderAll();
+          }
+        });
+      }
+      document.getElementById('btn-open-lic').addEventListener('click', openLic);
+
+      document.getElementById('btn-export-card').addEventListener('click', function () {
+        if (!hasPro()) {
+          openLic();
+          return;
+        }
+        var cv = document.createElement('canvas');
+        cv.width = 1080; cv.height = 1440;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#111316'; ctx.fillRect(0, 0, 1080, 1440);
+        ctx.strokeStyle = '#333942'; ctx.lineWidth = 3; ctx.strokeRect(54, 54, 972, 1332);
+        ctx.fillStyle = '#E0A43B'; ctx.font = '700 28px monospace';
+        ctx.fillText('2027 LIFE RPG · WEEKLY ARCHIVE', 104, 132);
+        ctx.fillStyle = '#F3EFE6'; ctx.font = '700 66px "Microsoft YaHei", sans-serif';
+        ctx.fillText(state.heroName || '未命名冒险者', 104, 240);
+        ctx.fillStyle = '#9AA1AC'; ctx.font = '600 32px monospace';
+        ctx.fillText('LEVEL ' + state.level + '   ·   XP ' + state.xp + ' / ' + xpNeed(state.level) + '   ·   GOLD ' + state.gold, 104, 326);
+
+        var rCv = document.createElement('canvas');
+        rCv.width = 620; rCv.height = 520;
+        drawRadar(rCv, 620, 520, true);
+        ctx.drawImage(rCv, 230, 420);
+
+        ctx.fillStyle = '#E0A43B'; ctx.font = '700 28px monospace';
+        ctx.fillText('COMPLETED QUESTS', 104, 1010);
+        var doneList = state.quests.filter(function (q) { return q.done; }).slice(0, 4);
+        ctx.fillStyle = '#E6EDF3'; ctx.font = '400 30px "Microsoft YaHei", sans-serif';
+        doneList.forEach(function (q, i) {
+          ctx.fillText('✓ ' + q.title.slice(0, 26), 104, 1070 + i * 54);
+        });
+        ctx.fillStyle = '#7A818C'; ctx.font = '500 24px monospace';
+        ctx.fillText('象限造物 · QUADRANT CRAFT', 104, 1330);
+        window.QuadrantUI.downloadDataUrl(cv.toDataURL('image/png'), '2027-人生RPG战绩卡-LV' + state.level + '.png');
+        window.QuadrantUI.toast('已导出 3:4 角色周报战绩卡');
+      });
+
+      document.getElementById('btn-backup').addEventListener('click', function () {
+        if (!hasPro()) { openLic(); return; }
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        window.QuadrantUI.downloadBlob(blob, 'life-rpg-2027-backup.json');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        state = defaultState();
+        persist();
+        renderAll();
+        window.QuadrantUI.toast('已重置为初始角色状态');
+      });
+
+      renderAll();
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>

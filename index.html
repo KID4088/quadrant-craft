@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>象限造物 · QUADRANT CRAFT｜浏览器即开即用的高审美数字工具与设计工作流</title>
+<link rel="stylesheet" href="./shared/theme.css">
+<style>
+  .hero {
+    max-width: 1120px; margin: 0 auto; padding: 68px 24px 48px;
+    border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 36px; align-items: end;
+  }
+  .kicker {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em;
+    color: var(--accent); font-weight: 600; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif); font-size: clamp(34px, 4.6vw, 54px);
+    line-height: 1.18; margin: 0 0 18px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .hero p {
+    margin: 0; font-size: 15.5px; color: var(--ink-2); max-width: 600px; line-height: 1.75;
+  }
+  .hero-meta {
+    border-left: 1px solid var(--line-strong); padding-left: 24px;
+    display: flex; flex-direction: column; gap: 14px; font-size: 13px; color: var(--ink-2);
+  }
+  .hero-meta strong { display: block; color: var(--ink); font-size: 14px; }
+
+  .grid-wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 72px; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 24px; font-size: 13px; color: var(--ink-3);
+  }
+  .section-head h2 { margin: 0; font-family: var(--font-serif); font-size: 22px; color: var(--ink); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .card {
+    background: var(--paper-elev); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 28px 26px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+  .card:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-no { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.1em; }
+  .card-tag {
+    font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+    background: var(--paper-soft); color: var(--ink-2); border: 1px solid var(--line);
+  }
+  .card-tag.hot { background: var(--accent-soft); color: var(--accent); border-color: #E7B9AF; }
+  .card-tag.sage { background: var(--sage-soft); color: var(--sage); border-color: #B7D4C7; }
+  .card h3 { margin: 10px 0 8px; font-family: var(--font-serif); font-size: 24px; line-height: 1.3; }
+  .card p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+  .card-feats {
+    margin: 14px 0 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .card-feats li::before { content: "— "; color: var(--accent); font-weight: 700; }
+  .card-foot {
+    padding-top: 16px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .card-status { font-size: 12px; color: var(--ink-3); }
+  .card-status.ok { color: var(--sage); font-weight: 600; }
+
+  .principles {
+    margin-top: 44px; padding: 26px; background: var(--paper-soft);
+    border: 1px solid var(--line); border-radius: var(--radius-md);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .principles h4 { margin: 0 0 6px; font-size: 14px; }
+  .principles p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.65; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding: 40px 18px 32px; }
+    .hero-meta { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .principles { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="qc-topbar">
+    <a class="qc-brand" href="./">
+      <span class="qc-brand-mark" aria-hidden="true"><i></i><i class="fill"></i><i></i><i></i></span>
+      <span>象限造物</span>
+      <span class="qc-brand-en">QUADRANT CRAFT</span>
+    </a>
+    <nav class="qc-nav-links">
+      <a href="./card-factory/">卡片工厂</a>
+      <a href="./life-rpg/">2027人生RPG</a>
+      <a href="./winter-camp/">寒假打印舱</a>
+      <a href="./skill-vault/">AI Skill工作流</a>
+    </nav>
+    <div class="qc-nav-right">
+      <span class="qc-badge">纯本地运行 · 零隐私上传</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="kicker">QUADRANT CRAFT · 2027 EDITION</div>
+        <h1>把审美、秩序与效率，<br>装进一个打开即用的浏览器。</h1>
+        <p>不用安装软件、不注册账号、不传云端隐私。象限造物专注于制作<strong>克制、精致、一次买断</strong>的纯前端生产力工具与设计工作流套件——所有核心界面均支持免费在线预览体验，满意再输入专属卡密永久解锁。</p>
+      </div>
+      <div class="hero-meta">
+        <div><strong>先试后买</strong>四款工具均开放实时交互体验与样张预览</div>
+        <div><strong>24h 自动发卡</strong>淘宝搜索「象限造物」拍下即得专属激活码</div>
+        <div><strong>离线级隐私</strong>运算与生成 100% 在你自己的设备浏览器内完成</div>
+      </div>
+    </section>
+
+    <section class="grid-wrap">
+      <div class="section-head">
+        <h2>在售数字工具与工作流（01 — 04）</h2>
+        <span>电脑 / iPad / 手机浏览器打开即用</span>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-no">NO.01 · CREATOR TOOL</span>
+              <span class="card-tag hot">图文博主高频刚需</span>
+            </div>
+            <h3>杂志感图文卡片工厂 + 敏感词排雷器</h3>
+            <p>粘贴文字或笔记草稿，实时标红 140+ 广告法与平台风控词并一键安全替换；自动分页渲染 12 套出版级 3:4 高清卡片，批量导出九宫格 PNG。</p>
+            <ul class="card-feats">
+              <li>140+ 风险词一键替换</li>
+              <li>12 套杂志/小票/蓝图版式</li>
+              <li>自动中文避头尾分页</li>
+              <li>1080×1440 高清 PNG 导出</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="card-status" id="st-card-factory">免费试导首张高清样卡</span>
+            <a class="qc-btn qc-btn-primary" href="./card-factory/">进入工具 →</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-no">NO.02 · FOCUS OS</span>
+              <span class="card-tag">2027 人生重启</span>
+            </div>
+            <h3>人生 RPG 游戏化控制台 &amp; 视觉专注桌面</h3>
+            <p>告别卡顿复杂的笔记软件。把 2027 年目标变成主线战役、经验值与五维雷达图；内置零外部音频算法合成白噪音番茄钟与焦虑粉碎机。</p>
+            <ul class="card-feats">
+              <li>五维属性雷达与升级反馈</li>
+              <li>4 种算法合成环境白噪音</li>
+              <li>ADHD 焦虑粉碎机</li>
+              <li>3:4 周报战绩卡导出</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="card-status" id="st-life-rpg">开放互动试玩体验</span>
+            <a class="qc-btn qc-btn-primary" href="./life-rpg/">进入工具 →</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-no">NO.03 · FAMILY PRINT</span>
+              <span class="card-tag sage">寒假护眼打印舱</span>
+            </div>
+            <h3>寒假游戏化闯关存折 + 无限题库/控笔字帖</h3>
+            <p>家长自助定制孩子姓名与奖励目标，一键排版矢量级 A4 打印页：仿真闯关积分存折、手涂刮刮卡兑换券、1–6 年级无限口算竖式题库及艾宾浩斯计划表。</p>
+            <ul class="card-feats">
+              <li>自定义积分存折与兑换券</li>
+              <li>1–6 年级无限随机题库</li>
+              <li>拼音田字格描红字帖</li>
+              <li>30 天艾宾浩斯复习表</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="card-status" id="st-winter-camp">支持免费预览与试打样张</span>
+            <a class="qc-btn qc-btn-primary" href="./winter-camp/">进入工具 →</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-no">NO.04 · PRO WORKFLOW</span>
+              <span class="card-tag hot">10 套自研 Skill 全集</span>
+            </div>
+            <h3>筑境 AI 建筑与出版级设计 Skill 工作流库</h3>
+            <p>沉淀自真实建筑与视觉出版全流程的 10 套高阶 Agent Skill（支持 Claude Code / Cursor / Codex / Antigravity），涵盖建模核查、PlanLean 平面、渲染重绘与排版审计。</p>
+            <ul class="card-feats">
+              <li>摄影重构与低饱和拼贴</li>
+              <li>分析图与出版排版审计</li>
+              <li>循证建模与 PlanLean 平面</li>
+              <li>卡密浏览器本地解密下载</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="card-status" id="st-skill-vault">免费试用指令生成器</span>
+            <a class="qc-btn qc-btn-primary" href="./skill-vault/">进入中枢 →</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="principles">
+        <div>
+          <h4>01 / 零外部依赖</h4>
+          <p>纯原生 HTML / CSS / Canvas / Web Audio 构建，加载毫秒级，断网缓存后同样流畅运转，告别缓慢白屏与失效网盘。</p>
+        </div>
+        <div>
+          <h4>02 / 一次激活 · 永久使用</h4>
+          <p>卡密采用单向 SHA-256 摘要校验与信封加密保护，无需登录、无月费续订，数据与文件完整保留在你的本机浏览器。</p>
+        </div>
+        <div>
+          <h4>03 / 淘宝同名直达</h4>
+          <p>在淘宝 App 直接搜索四字品牌词「<strong>象限造物</strong>」，即可找到全部 4 款工具的官方发卡链接，拍下 24 小时自动发送卡密。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="qc-footer">
+    © 2027 象限造物 QUADRANT CRAFT · 纯前端离线级数字工具与设计工作流实验室
+  </footer>
+
+  <script src="./shared/cdk-verifier.js"></script>
+  <script src="./shared/cdk-digests.js"></script>
+  <script>
+    (function () {
+      var ids = ['card-factory', 'life-rpg', 'winter-camp', 'skill-vault'];
+      ids.forEach(function (id) {
+        var lic = window.QuadrantCDK.getStoredLicense(id);
+        var el = document.getElementById('st-' + id);
+        if (lic && el) {
+          el.textContent = '✓ 已激活 ' + (lic.tier === 'pro' ? '旗舰/典藏版' : '标准版') + ' · 尾号 ' + lic.deviceTail;
+          el.classList.add('ok');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

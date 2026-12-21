@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小学生寒假游戏化闯关存折 + 无限题库/控笔字帖 A4 打印舱｜象限造物</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  .wc-layout {
+    max-width: 1360px; margin: 0 auto; padding: 20px;
+    display: grid; grid-template-columns: 350px 1fr; gap: 22px; align-items: start;
+  }
+  .wc-ctrl {
+    background: var(--paper-elev); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 18px; position: sticky; top: 72px;
+  }
+  .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+  .tab-btn {
+    padding: 8px 6px; border: 1px solid var(--line); background: var(--paper);
+    border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: inherit; color: var(--ink-2);
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
+
+  /* A4 纸张预览容器 */
+  .sheet-wrap { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  .a4-sheet {
+    width: 794px; max-width: 100%; min-height: 1123px;
+    background: #fff; color: #1A1A1A; padding: 40px 44px;
+    border: 1px solid var(--line-strong); box-shadow: 0 12px 34px rgba(0,0,0,0.08);
+    position: relative; overflow: hidden;
+  }
+  .a4-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2.5px solid #1E293B; padding-bottom: 12px; margin-bottom: 18px;
+  }
+  .a4-head h1 { margin: 0; font-size: 24px; font-family: var(--font-serif); letter-spacing: 0.04em; }
+  .a4-meta { font-size: 12.5px; color: #475569; display: flex; gap: 16px; }
+  .a4-foot {
+    margin-top: 22px; padding-top: 8px; border-top: 1px dashed #CBD5E1;
+    display: flex; justify-content: space-between; font-size: 11px; color: #64748B;
+  }
+
+  /* 存折表格 */
+  .pb-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .pb-table th, .pb-table td { border: 1px solid #94A3B8; padding: 6px 8px; text-align: center; }
+  .pb-table th { background: #F1F5F9; font-weight: 700; color: #0F172A; }
+  .pb-rules {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
+    font-size: 12px; background: #FFFBEB; border: 1.5px solid #F59E0B; border-radius: 8px; padding: 10px 14px;
+  }
+  .coupon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .coupon-card {
+    border: 2px dashed #C84B31; border-radius: 8px; padding: 12px 10px;
+    text-align: center; background: #FFFBF8;
+  }
+  .coupon-pts { font-family: var(--font-mono); font-size: 11.5px; color: #C84B31; font-weight: 700; }
+  .coupon-title { font-size: 14px; font-weight: 700; margin: 6px 0 4px; color: #1E293B; }
+  .coupon-sign { font-size: 10.5px; color: #64748B; border-top: 1px dotted #CBD5E1; padding-top: 5px; margin-top: 6px; }
+
+  /* 数学题库 */
+  .math-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 18px; font-size: 16px; font-family: var(--font-mono); }
+  .math-item { padding: 8px 4px; border-bottom: 1px dashed #CBD5E1; display: flex; justify-content: space-between; }
+  .vert-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .vert-box { border: 1px solid #CBD5E1; border-radius: 6px; padding: 12px 14px; height: 142px; font-family: var(--font-mono); font-size: 15px; }
+  .p24-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .p24-box { border: 1.5px solid #475569; border-radius: 6px; padding: 8px; text-align: center; font-family: var(--font-mono); font-weight: 700; font-size: 15px; }
+
+  /* 田字格描红 */
+  .tz-row { display: flex; align-items: stretch; margin-bottom: 10px; gap: 6px; }
+  .tz-cell {
+    width: 58px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+  }
+  .tz-pinyin {
+    width: 100%; height: 22px; font-size: 12px; color: #64748B; text-align: center;
+    border: 1px solid #CBD5E1; border-bottom: none; line-height: 22px;
+    background-image: linear-gradient(to bottom, transparent 33%, #F1F5F9 33%, #F1F5F9 34%, transparent 34%, transparent 66%, #F1F5F9 66%, #F1F5F9 67%, transparent 67%);
+  }
+  .tz-box {
+    width: 58px; height: 58px; border: 1.4px solid #C84B31; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "KaiTi", "STKaiti", "Songti SC", serif; font-size: 40px; line-height: 1;
+  }
+  .tz-box::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed #F1A79B;
+  }
+  .tz-box::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed #F1A79B;
+  }
+  .tz-char { position: relative; z-index: 2; }
+  .tz-char.model { color: #111; }
+  .tz-char.trace { color: #D4D4D8; }
+
+  /* 艾宾浩斯表 */
+  .eb-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .eb-table th, .eb-table td { border: 1px solid #94A3B8; padding: 6px; text-align: center; }
+  .eb-table th { background: #ECFDF5; color: #065F46; }
+
+  .wm-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 20;
+  }
+  .wm-overlay span {
+    transform: rotate(-28deg); font-size: 44px; font-weight: 800; color: rgba(200,75,49,0.12);
+    border: 4px solid rgba(200,75,49,0.12); padding: 12px 32px; border-radius: 12px;
+  }
+
+  @media print {
+    body { background: #fff !important; }
+    .qc-topbar, .wc-ctrl, .wm-overlay { display: none !important; }
+    .wc-layout { display: block; padding: 0; max-width: none; }
+    .a4-sheet {
+      width: 210mm; min-height: 296mm; border: none; box-shadow: none;
+      margin: 0; padding: 12mm 14mm; page-break-after: always;
+    }
+    .a4-sheet:last-child { page-break-after: auto; }
+  }
+  @media (max-width: 960px) {
+    .wc-layout { grid-template-columns: 1fr; }
+    .wc-ctrl { position: static; }
+  }
+</style>
+</head>
+<body>
+  <header class="qc-topbar">
+    <a class="qc-brand" href="../">
+      <span class="qc-brand-mark" aria-hidden="true"><i></i><i class="fill"></i><i></i><i></i></span>
+      <span>象限造物</span>
+      <span class="qc-brand-en">WINTER PRINT LAB</span>
+    </a>
+    <nav class="qc-nav-links">
+      <a href="../">工作台首页</a>
+      <a href="../card-factory/">卡片工厂</a>
+      <a href="../life-rpg/">2027人生RPG</a>
+      <a class="active" href="./">寒假打印舱</a>
+      <a href="../skill-vault/">AI Skill工作流</a>
+    </nav>
+    <div class="qc-nav-right">
+      <span id="lic-badge" class="qc-badge">样张预览模式</span>
+      <button id="btn-open-lic" class="qc-btn qc-btn-accent qc-btn-sm" type="button">输入卡密解锁</button>
+    </div>
+  </header>
+
+  <main class="wc-layout">
+    <aside class="wc-ctrl">
+      <div class="tab-row">
+        <button class="tab-btn active" data-tab="passbook" type="button">① 闯关存折</button>
+        <button class="tab-btn" data-tab="coupons" type="button">② 心愿兑换券</button>
+        <button class="tab-btn" data-tab="math" type="button">③ 无限题库</button>
+        <button class="tab-btn" data-tab="copybook" type="button">④ 字帖&amp;复习表</button>
+      </div>
+
+      <div class="field">
+        <label>孩子姓名 / 昵称</label>
+        <input id="inp-kid" class="qc-input" value="小宇">
+      </div>
+      <div class="field">
+        <label>寒假起止 / 班级</label>
+        <input id="inp-class" class="qc-input" value="三年级 · 2027 寒假闯关">
+      </div>
+
+      <!-- 数学专属设置 -->
+      <div id="ctrl-math" style="display:none;">
+        <div class="field">
+          <label>选择年级与题型</label>
+          <select id="sel-grade" class="qc-input">
+            <option value="g12">一二年级：20/100以内口算 + 填空</option>
+            <option value="g34" selected>三四年级：乘除口算 + 竖式 + 24点</option>
+            <option value="g56">五六年级：小数四则 + 简易方程</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><input id="chk-ans" type="checkbox" checked> 附带家长核对答案页</label>
+        </div>
+        <button id="btn-regen-math" class="qc-btn qc-btn-sage" style="width:100%;margin-bottom:10px;" type="button">🎲 一键随机换一批新题</button>
+      </div>
+
+      <!-- 字帖专属设置 -->
+      <div id="ctrl-copy" style="display:none;">
+        <div class="field">
+          <label>输入描红汉字（自动排版拼音栏+田字格描红）</label>
+          <textarea id="inp-chars" class="qc-input" style="min-height:80px;">春眠不觉晓处处闻啼鸟夜来风雨声花落知多少</textarea>
+        </div>
+        <div class="field">
+          <label>切换内容</label>
+          <select id="sel-copy-mode" class="qc-input">
+            <option value="tz">田字格控笔描红字帖</option>
+            <option value="eb">30天艾宾浩斯寒假背诵计划表</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ctrl-rewards">
+        <div class="field">
+          <label>自定义寒假奖励心愿（逗号分隔）</label>
+          <textarea id="inp-rewards" class="qc-input" style="min-height:76px;">免做一次家务,周末去游乐园,挑选一本新漫画,加30分钟自由阅读,自选一份甜点,全家电影之夜,神秘盲盒礼物,多睡半小时懒觉,公园骑行下午茶</textarea>
+        </div>
+      </div>
+
+      <button id="btn-print" class="qc-btn qc-btn-primary" style="width:100%;margin-top:6px;" type="button">🖨 A4 高清打印 / 导出 PDF</button>
+      <p style="font-size:11.5px;color:var(--ink-3);line-height:1.55;margin:10px 0 0;">
+        打印提示：在浏览器打印窗口中，纸张选 <strong>A4</strong>、边距选 <strong>无</strong>、勾选 <strong>背景图形</strong> 即可输出护眼印刷级 PDF。
+      </p>
+    </aside>
+
+    <section class="sheet-wrap" id="sheet-wrap"></section>
+  </main>
+
+  <script src="../shared/cdk-verifier.js"></script>
+  <script src="../shared/cdk-digests.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PRODUCT_ID = 'winter-camp';
+      var license = window.QuadrantCDK.getStoredLicense(PRODUCT_ID);
+      var activeTab = 'passbook';
+      var mathSeed = 1;
+
+      function hasTier(t) {
+        if (!license) return false;
+        if (t === 'std') return license.tier === 'std' || license.tier === 'pro';
+        return license.tier === 'pro';
+      }
+
+      function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function genMathData(grade) {
+        var oral = [], vert = [], p24 = [], answers = [];
+        for (var i = 0; i < 30; i++) {
+          if (grade === 'g12') {
+            var op = Math.random() > 0.5 ? '+' : '-';
+            var a = rand(12, 88), b = rand(3, 29);
+            if (op === '-' && a < b) { var tmp = a; a = b; b = tmp; }
+            oral.push(a + ' ' + op + ' ' + b + ' = ____');
+            answers.push(op === '+' ? a + b : a - b);
+          } else if (grade === 'g34') {
+            var op3 = Math.random() > 0.45 ? '×' : '÷';
+            if (op3 === '×') {
+              var m1 = rand(12, 48), m2 = rand(3, 9);
+              oral.push(m1 + ' × ' + m2 + ' = ____');
+              answers.push(m1 * m2);
+            } else {
+              var d2 = rand(3, 9), q = rand(11, 29);
+              oral.push((d2 * q) + ' ÷ ' + d2 + ' = ____');
+              answers.push(q);
+            }
+          } else {
+            var da = (rand(15, 95) / 10).toFixed(1);
+            var db = (rand(11, 65) / 10).toFixed(1);
+            if (i % 3 === 0) {
+              var x = rand(2, 18), k = rand(2, 6), c = rand(3, 15);
+              oral.push(k + 'x + ' + c + ' = ' + (k * x + c));
+              answers.push('x=' + x);
+            } else {
+              oral.push(da + ' + ' + db + ' = ____');
+              answers.push((parseFloat(da) + parseFloat(db)).toFixed(1));
+            }
+          }
+        }
+        for (var v = 0; v < 4; v++) {
+          if (grade === 'g12') vert.push(rand(23, 79) + ' + ' + rand(15, 68) + ' =');
+          else if (grade === 'g34') vert.push(rand(124, 589) + ' × ' + rand(4, 9) + ' =');
+          else vert.push((rand(120, 480) / 10).toFixed(1) + ' × ' + (rand(12, 35) / 10).toFixed(1) + ' =');
+        }
+        var sets = [[3,3,8,8],[1,5,5,5],[2,4,6,8],[3,4,5,6],[1,2,3,4],[2,3,7,8],[4,4,7,7],[2,5,6,9]];
+        for (var p = 0; p < 4; p++) {
+          p24.push(sets[rand(0, sets.length - 1)].join('  '));
+        }
+        return { oral: oral, vert: vert, p24: p24, answers: answers };
+      }
+
+      function wmHtml(neededTier) {
+        if (hasTier(neededTier)) return '';
+        return '<div class="wm-overlay"><span>象限造物 · 免费预览样张</span></div>';
+      }
+
+      function render() {
+        var badge = document.getElementById('lic-badge');
+        if (license) {
+          badge.textContent = (license.tier === 'pro' ? '全科无限版' : '标准版') + ' · ' + license.deviceTail;
+          badge.className = 'qc-badge ' + (license.tier === 'pro' ? 'pro' : 'licensed');
+        } else {
+          badge.textContent = '样张预览模式';
+          badge.className = 'qc-badge';
+        }
+
+        document.getElementById('ctrl-math').style.display = activeTab === 'math' ? 'block' : 'none';
+        document.getElementById('ctrl-copy').style.display = activeTab === 'copybook' ? 'block' : 'none';
+        document.getElementById('ctrl-rewards').style.display = activeTab === 'coupons' ? 'block' : 'none';
+
+        var kid = window.QuadrantUI.escapeHtml(document.getElementById('inp-kid').value.trim() || '小朋友');
+        var cls = window.QuadrantUI.escapeHtml(document.getElementById('inp-class').value.trim() || '2027 寒假闯关');
+        var wrap = document.getElementById('sheet-wrap');
+
+        if (activeTab === 'passbook') {
+          var rows = '';
+          for (var i = 1; i <= 18; i++) {
+            rows += '<tr><td>' + i + '</td><td>&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;日</td><td style="text-align:left;color:#94A3B8;">完成每日阅读 / 口算 / 整理书桌</td><td></td><td></td><td></td><td></td></tr>';
+          }
+          wrap.innerHTML =
+            '<div class="a4-sheet">' + wmHtml('std') +
+            '<div class="a4-head"><div><h1>🌟 ' + kid + ' 的寒假闯关积分存折</h1></div>' +
+            '<div class="a4-meta"><span>' + cls + '</span><span>账户编号：2027-001</span></div></div>' +
+            '<div class="pb-rules">' +
+            '<div><strong>➕ 赚取积分（存入）</strong><br>• 自主早起整理床铺 +2 分<br>• 专注完成寒假作业 +5 分<br>• 阅读课外书 30 分钟 +3 分<br>• 主动帮家里做家务 +3 分</div>' +
+            '<div><strong>➖ 扣除 / 兑换（支出）</strong><br>• 拖延赖床无故发脾气 -2 分<br>• 超时使用电子屏幕 -3 分<br>• 积满 15 分即可兑换一张心愿刮刮券<br>• 周日全家核对结余并签字盖章</div>' +
+            '</div>' +
+            '<table class="pb-table"><thead><tr><th width="42">#</th><th width="90">日期</th><th>闯关事项记录</th><th width="68">存入(+)</th><th width="68">支出(-)</th><th width="72">总结余</th><th width="84">家长签章</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody></table>' +
+            '<div class="a4-foot"><span>象限造物 · 寒假护眼打印舱</span><span>本期总目标：攒够 100 分解锁寒假终极大奖！</span></div></div>';
+        } else if (activeTab === 'coupons') {
+          var rawRewards = document.getElementById('inp-rewards').value.split(/[,，\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+          while (rawRewards.length < 9) rawRewards.push('自定义心愿奖励');
+          var cards = rawRewards.slice(0, 9).map(function (r, idx) {
+            return '<div class="coupon-card">' +
+              '<div class="coupon-pts">NO.' + String(idx + 1).padStart(2, '0') + ' · 需 ' + ((idx % 3 + 1) * 15) + ' 积分</div>' +
+              '<div class="coupon-title">' + window.QuadrantUI.escapeHtml(r) + '</div>' +
+              '<div style="font-size:11px;color:#64748B;">持券人：' + kid + ' ｜ 可手涂银灰刮刮区</div>' +
+              '<div class="coupon-sign">家长确认：___________ &nbsp; 日期：____/____</div>' +
+              '</div>';
+          }).join('');
+          wrap.innerHTML =
+            '<div class="a4-sheet">' + wmHtml('std') +
+            '<div class="a4-head"><div><h1>🎟 ' + kid + ' 的寒假心愿兑换券（裁剪打印页）</h1></div>' +
+            '<div class="a4-meta"><span>' + cls + '</span></div></div>' +
+            '<p style="font-size:12.5px;color:#475569;margin:0 0 10px;">沿着红虚线剪下，即可装进信封或做成奖励刮刮卡。完成存折积分后凭本券即时兑现，激发持续内驱力。</p>' +
+            '<div class="coupon-grid">' + cards + '</div>' +
+            '<div class="a4-foot"><span>象限造物 · 寒假护眼打印舱</span><span>建议配合厚卡纸（180g）打印质感更佳</span></div></div>';
+        } else if (activeTab === 'math') {
+          var grade = document.getElementById('sel-grade').value;
+          var data = genMathData(grade);
+          var gradeName = grade === 'g12' ? '一二年级口算进阶' : (grade === 'g34' ? '三四年级乘除+竖式+24点' : '五六年级小数四则+方程');
+          var ansHtml = '';
+          if (document.getElementById('chk-ans').checked) {
+            ansHtml = '<div class="a4-sheet">' + wmHtml('pro') +
+              '<div class="a4-head"><div><h1>✅ 家长参考答案页（第 ' + mathSeed + ' 卷）</h1></div><div class="a4-meta"><span>' + gradeName + '</span></div></div>' +
+              '<div class="math-grid">' + data.answers.map(function (a, i) { return '<div class="math-item"><span>(' + (i + 1) + ')</span><strong>' + a + '</strong></div>'; }).join('') + '</div>' +
+              '<div class="a4-foot"><span>象限造物 · 寒假无限题库</span><span>点击左侧「一键随机换一批」可无限生成新卷</span></div></div>';
+          }
+          wrap.innerHTML =
+            '<div class="a4-sheet">' + wmHtml('pro') +
+            '<div class="a4-head"><div><h1>📐 ' + kid + ' 的每日数学闯关卷（第 ' + mathSeed + ' 卷）</h1></div>' +
+            '<div class="a4-meta"><span>' + gradeName + '</span><span>用时：___分___秒</span><span>得分：____/100</span></div></div>' +
+            '<h3 style="font-size:14px;margin:0 0 10px;">一、核心口算与方程热身（30 题）</h3>' +
+            '<div class="math-grid">' + data.oral.map(function (q) { return '<div class="math-item"><span>' + q + '</span></div>'; }).join('') + '</div>' +
+            '<h3 style="font-size:14px;margin:24px 0 8px;">二、工整列竖式计算区（4 题）</h3>' +
+            '<div class="vert-grid">' + data.vert.map(function (v) { return '<div class="vert-box">' + v + '</div>'; }).join('') + '</div>' +
+            '<h3 style="font-size:14px;margin:22px 0 6px;">三、思维挑战：巧算 24 点</h3>' +
+            '<div class="p24-grid">' + data.p24.map(function (p) { return '<div class="p24-box">' + p + '</div>'; }).join('') + '</div>' +
+            '<div class="a4-foot"><span>象限造物 · 寒假护眼打印舱</span><span>每天 15 分钟，保持清晰手感与数感</span></div></div>' + ansHtml;
+        } else {
+          var mode = document.getElementById('sel-copy-mode').value;
+          if (mode === 'tz') {
+            var raw = document.getElementById('inp-chars').value.replace(/\s+/g, '');
+            var chars = Array.from(raw).slice(0, 12);
+            if (!chars.length) chars = ['春','眠','不','觉','晓'];
+            var tRows = chars.map(function (ch) {
+              var cells = '';
+              for (var c = 0; c < 11; c++) {
+                var clsChar = c === 0 ? 'model' : (c <= 4 ? 'trace' : '');
+                var txt = c <= 4 ? window.QuadrantUI.escapeHtml(ch) : '';
+                cells += '<div class="tz-cell"><div class="tz-pinyin"></div><div class="tz-box"><span class="tz-char ' + clsChar + '">' + txt + '</span></div></div>';
+              }
+              return '<div class="tz-row">' + cells + '</div>';
+            }).join('');
+            wrap.innerHTML =
+              '<div class="a4-sheet">' + wmHtml('pro') +
+              '<div class="a4-head"><div><h1>✒ ' + kid + ' 的田字格控笔描红字帖</h1></div><div class="a4-meta"><span>' + cls + '</span><span>1 范字 + 4 描红 + 6 临写</span></div></div>' +
+              tRows +
+              '<div class="a4-foot"><span>象限造物 · 寒假护眼打印舱</span><span>输入任意古诗/生字词组即可自动排版</span></div></div>';
+          } else {
+            var ebRows = '';
+            for (var d = 1; d <= 20; d++) {
+              ebRows += '<tr><td>D' + String(d).padStart(2, '0') + '</td><td style="text-align:left;color:#94A3B8;">背诵内容 / 单词组 / 古诗标题</td><td>□</td><td>□</td><td>□</td><td>□</td><td>□</td><td>□</td></tr>';
+            }
+            wrap.innerHTML =
+              '<div class="a4-sheet">' + wmHtml('pro') +
+              '<div class="a4-head"><div><h1>🧠 ' + kid + ' 的 30 天艾宾浩斯寒假背诵计划表</h1></div><div class="a4-meta"><span>科学抗遗忘曲线</span></div></div>' +
+              '<p style="font-size:12px;color:#475569;margin:0 0 12px;">每学完一组内容，在当天「首背」打勾，并在第 <strong>+1、+2、+4、+7、+15 天</strong> 用 5 分钟快速复盘打勾，寒假结束记忆牢牢稳固。</p>' +
+              '<table class="eb-table"><thead><tr><th width="48">序号</th><th>背诵主题 / 单元</th><th width="62">首背</th><th width="58">+1天</th><th width="58">+2天</th><th width="58">+4天</th><th width="58">+7天</th><th width="58">+15天</th></tr></thead>' +
+              '<tbody>' + ebRows + '</tbody></table>' +
+              '<div class="a4-foot"><span>象限造物 · 寒假护眼打印舱</span><span>打勾满 15 行可额外奖励 10 积分</span></div></div>';
+          }
+        }
+      }
+
+      function openLic() {
+        window.QuadrantUI.openLicenseModal({
+          productId: PRODUCT_ID,
+          title: '激活寒假闯关存折与无限打印舱',
+          desc: 'WC3S 标准版解锁存折与心愿兑换券无水印打印；WC3P 全科无限版解锁全部题库、田字格描红字帖与艾宾浩斯复习表。',
+          onChange: function (lic) {
+            license = lic;
+            render();
+          }
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.tab-btn').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          activeTab = b.getAttribute('data-tab');
+          render();
+        });
+      });
+
+      document.getElementById('btn-regen-math').addEventListener('click', function () {
+        mathSeed++;
+        render();
+        window.QuadrantUI.toast('已生成第 ' + mathSeed + ' 套全新随机试卷');
+      });
+      document.getElementById('btn-print').addEventListener('click', function () {
+        var req = (activeTab === 'passbook' || activeTab === 'coupons') ? 'std' : 'pro';
+        if (!hasTier(req)) {
+          openLic();
+          return;
+        }
+        window.print();
+      });
+      document.getElementById('btn-open-lic').addEventListener('click', openLic);
+      ['inp-kid', 'inp-class', 'sel-grade', 'chk-ans', 'inp-chars', 'sel-copy-mode', 'inp-rewards'].forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

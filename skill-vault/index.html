@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>筑境 AI 建筑与出版设计 Skill 工作流中枢｜象限造物</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  .sv-wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 72px; }
+  .sv-hero {
+    display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 24px;
+    padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 28px;
+  }
+  .sv-hero h1 { font-family: var(--font-serif); font-size: clamp(28px, 3.8vw, 40px); margin: 8px 0 12px; line-height: 1.22; }
+  .sv-hero p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.75; }
+
+  .unlock-box {
+    background: var(--paper-elev); border: 1.5px solid var(--ink);
+    border-radius: var(--radius-md); padding: 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .unlock-box h3 { margin: 0; font-size: 15px; font-family: var(--font-serif); }
+  .unlock-note { font-size: 12px; color: var(--ink-3); line-height: 1.55; }
+  .dl-panel {
+    margin-top: 6px; padding: 10px; border-radius: 5px;
+    background: var(--sage-soft); border: 1px solid #B7D4C7;
+    font-size: 12.5px; color: var(--sage); display: none;
+  }
+
+  .prompt-gen {
+    background: var(--paper-elev); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 22px; margin-bottom: 30px;
+  }
+  .pg-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .pg-out {
+    background: #17181A; color: #EFECE6; border-radius: 6px; padding: 14px 16px;
+    font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
+    white-space: pre-wrap; position: relative;
+  }
+
+  .skill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .sk-card {
+    background: var(--paper-elev); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sk-id { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+  .sk-tier { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .sk-tier.std { background: var(--sage-soft); color: var(--sage); }
+  .sk-tier.pro { background: var(--accent-soft); color: var(--accent); }
+  .sk-card h4 { margin: 2px 0; font-size: 15.5px; }
+  .sk-card p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+  .sk-meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+
+  @media (max-width: 860px) {
+    .sv-hero, .pg-controls, .skill-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="qc-topbar">
+    <a class="qc-brand" href="../">
+      <span class="qc-brand-mark" aria-hidden="true"><i></i><i class="fill"></i><i></i><i></i></span>
+      <span>象限造物</span>
+      <span class="qc-brand-en">SKILL VAULT v3.5</span>
+    </a>
+    <nav class="qc-nav-links">
+      <a href="../">工作台首页</a>
+      <a href="../card-factory/">卡片工厂</a>
+      <a href="../life-rpg/">2027人生RPG</a>
+      <a href="../winter-camp/">寒假打印舱</a>
+      <a class="active" href="./">AI Skill工作流</a>
+    </nav>
+    <div class="qc-nav-right">
+      <span id="lic-badge" class="qc-badge">支持免费浏览架构与指令生成器</span>
+    </div>
+  </header>
+
+  <main class="sv-wrap">
+    <section class="sv-hero">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:0.12em;">ZERO-CLOUD ENCRYPTED DELIVERY · 10 SKILLS</div>
+        <h1>筑境 AI 建筑与出版级设计<br>高阶 Skill 工作流全集</h1>
+        <p>不是网上拼凑的泛泛提示词，而是经过真实建筑建模、PlanLean 平面核查、低饱和拼贴实测与出版级中英混排闭环打磨的 <strong>10 套结构化 Agent Skill 工程包</strong>（含 Python 核查脚本、QA 审计表与四平台一键安装器）。兼容 <strong>Claude Code / Cursor / Codex / Antigravity</strong>。</p>
+      </div>
+
+      <div class="unlock-box">
+        <h3>卡密本地解密下载舱</h3>
+        <div class="unlock-note">输入卡密后，浏览器本地执行 <strong>HMAC-SHA256 信封解密</strong> 并弹出干净的 `.zip` 安装包，零网盘失效、无需注册登录。</div>
+        <input id="inp-vault-cdk" class="qc-input mono" type="text" placeholder="SV4S-XXXX-XXXX-XXXX 或 SV4P-..." autocomplete="off">
+        <button id="btn-unlock-dl" class="qc-btn qc-btn-accent" type="button">解密并下载 Skill 压缩包</button>
+        <div id="vault-msg" class="qc-msg" style="margin-top:0;"></div>
+        <div id="dl-panel" class="dl-panel"></div>
+      </div>
+    </section>
+
+    <!-- 免费互动指令生成器 -->
+    <section class="prompt-gen">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:15px;">免费试用：AI Agent 调用指令生成器</strong>
+          <span style="font-size:12px;color:var(--ink-3);margin-left:8px;">安装套件后复制即可精准触发对应工作流</span>
+        </div>
+        <button id="btn-copy-prompt" class="qc-btn qc-btn-sm" type="button">复制指令</button>
+      </div>
+      <div class="pg-controls">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:4px;">目标客户端</label>
+          <select id="sel-client" class="qc-input">
+            <option value="Claude Code">Claude Code (~/.claude/skills)</option>
+            <option value="Cursor">Cursor (~/.cursor/skills)</option>
+            <option value="Codex">OpenAI Codex (~/.codex/skills)</option>
+            <option value="Antigravity">Antigravity (.agents/skills)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:4px;">工作流阶段</label>
+          <select id="sel-skill" class="qc-input"></select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:4px;">你的素材 / 任务补充</label>
+          <input id="inp-task" class="qc-input" value="竞赛展板主视觉（锁定原白模体量与窗洞比例）">
+        </div>
+      </div>
+      <div id="pg-out" class="pg-out"></div>
+    </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;">
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:21px;">收录 Skill 清单与分档说明</h2>
+      <span style="font-size:12.5px;color:var(--ink-3);">精选包含 01–04 ｜ 全栈大师包囊括全部 01–10</span>
+    </div>
+
+    <div class="skill-grid" id="skill-grid"></div>
+  </main>
+
+  <footer class="qc-footer">
+    © 2027 象限造物 QUADRANT CRAFT · 全部安装包已完成脱敏清洗与零个人路径校验
+  </footer>
+
+  <script src="../shared/cdk-verifier.js"></script>
+  <script src="../shared/cdk-digests.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="./keymap.js"></script>
+  <script src="./payload-std.enc.js"></script>
+  <script src="./payload-pro.enc.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PRODUCT_ID = 'skill-vault';
+
+      var SKILLS = [
+        { id: '01-master-photographer-directive', slug: 'master-photographer-directive', name: '建筑摄影级重构与图层拆分', tier: 'std', ver: 'v3.0', desc: '面向白模/初版渲染/实景拼贴/现场照片四类底图，锁定几何与窗洞拓扑，输出高质感摄影重构提示词与 10 项 QA 审查。', files: '含参考手册与审查清单' },
+        { id: '02-low-sat-collage-render', slug: 'low-sat-collage-render', name: '低饱和后数字建筑拼贴垫图重绘', tier: 'std', ver: 'v2.0.1', desc: '五大硬性色阶常量 + 12 类哑光材质转译 + 分视角黑场预补偿，内置独立版 preview 与色调量化审计脚本。', files: '含 qa_tone_audit / prompt_lint / make_preview' },
+        { id: '03-architectural-diagram-studio', slug: 'architectural-diagram-studio', name: '建筑分析图与作品集图纸工作室', tier: 'std', ver: 'v2.0', desc: '覆盖总平/剖透视/2.5D爆炸轴测/流线气候分析图，支持参考隔离与 6 项视觉 QA 盲审闭环。', files: '含 diagram_canvas_kit.py / ref_scope.py' },
+        { id: '04-graphic-design-typography', slug: 'graphic-design-typography', name: '出版级平面设计与中英混排专家系统', tier: 'std', ver: 'v2.0', desc: '去 AI 味与去网页线框双红线、宏观灰度控制、东亚 CJK 标题严谨度与 14 大海报书封原型。', files: '含 typography_audit.py 自动审计脚本' },
+        { id: '05-evidence-based-spatial-modeling', slug: 'evidence-based-spatial-modeling', name: '循证三维空间建模与净空核查', tier: 'pro', ver: 'v3.5', desc: '工作流 1/2：从任务书或既有模型出发，完成锁保护、结构/围护/楼梯净空核验及跨阶段交接冻结。', files: '含 audit_3dm / spatial_checker / validate_handoff' },
+        { id: '06-architectural-plan-generation', slug: 'architectural-plan-generation', name: '建筑平面排房流线引擎与 PlanLean 核查', tier: 'pro', ver: 'v3.4', desc: '工作流 2/2：自动容量预算、多策略排房、三维梯间包络保护、门梯回路与 PlanLean v2.2 核查门禁。', files: '含 space_layout_planner / planlean_checker / verify_publish_gate' },
+        { id: '07-speculative-architecture-prompt-engine', slug: 'speculative-architecture-prompt-engine', name: '先锋概念建筑与巨构提示词编译引擎', tier: 'pro', ver: 'v11.0', desc: '宏观城市巨构 / 中观狂想小筑 / 宏大内部空腔三尺度路由与七大抗语义漂移锁。', files: '含 architectural_linter_v11.py + 历史经典模板' },
+        { id: '08-rhino-directives', slug: 'rhino-directives', name: 'Rhino 参数化构件指令库', tier: 'pro', ver: 'v1.0', desc: '从范例 3DM 提炼的可复用门扇、栏杆扶手建模指令规范，适配 Rhino MCP 与 RhinoCommon。', files: '含 door.md / railing.md 详尽参数规范' },
+        { id: '09-mapping', slug: 'mapping', name: '卫星底图配准与高程等高线地图生成', tier: 'pro', ver: 'v1.0', desc: '处理 WGS84/GCJ-02 坐标转换、参考图配准校验、DEM 晕渲等高线与纯净展板底图输出。', files: '含 fetch_satellite / align_reference / render_poster' },
+        { id: '10-skill-architect', slug: 'skill-architect', name: 'Skill 创建、拆分瘦身与治理元技能', tier: 'pro', ver: 'v1.0', desc: '三问闸门、三分离架构与冷热池治理规范，帮你把个人设计经验快速沉淀为高质量自有 Skill。', files: '完整元能力方法论手册' }
+      ];
+
+      var selSkill = document.getElementById('sel-skill');
+      var grid = document.getElementById('skill-grid');
+      SKILLS.forEach(function (s) {
+        var opt = document.createElement('option');
+        opt.value = s.slug;
+        opt.textContent = s.id.slice(0, 2) + ' · ' + s.name + ' (' + s.ver + ')';
+        selSkill.appendChild(opt);
+
+        var card = document.createElement('article');
+        card.className = 'sk-card';
+        card.innerHTML =
+          '<div class="sk-top"><span class="sk-id">' + s.id + ' · ' + s.ver + '</span>' +
+          '<span class="sk-tier ' + s.tier + '">' + (s.tier === 'std' ? '精选包 + 大师包' : '全栈大师包专享') + '</span></div>' +
+          '<h4>' + s.name + '</h4><p>' + s.desc + '</p>' +
+          '<div class="sk-meta">📎 ' + s.files + '</div>';
+        grid.appendChild(card);
+      });
+
+      function updatePrompt() {
+        var client = document.getElementById('sel-client').value;
+        var slug = selSkill.value;
+        var task = document.getElementById('inp-task').value.trim() || '请按规范执行并输出检查清单';
+        document.getElementById('pg-out').textContent =
+          '[' + client + '] 请调用 ' + slug + ' Skill 工作流执行以下任务：\n' +
+          '目标需求：' + task + '\n' +
+          '交付要求：严格遵守该 Skill 的门禁、参考文件按需加载与配套脚本 QA 核查，最终给出可执行结果与核验状态摘要。';
+      }
+
+      document.getElementById('sel-client').addEventListener('change', updatePrompt);
+      selSkill.addEventListener('change', updatePrompt);
+      document.getElementById('inp-task').addEventListener('input', updatePrompt);
+      document.getElementById('btn-copy-prompt').addEventListener('click', function () {
+        var txt = document.getElementById('pg-out').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { window.QuadrantUI.toast('已复制标准触发指令'); });
+        } else {
+          window.QuadrantUI.toast('请手动选中上方代码框复制');
+        }
+      });
+      updatePrompt();
+
+      function triggerDecryptDownload(cdkInput) {
+        var msgEl = document.getElementById('vault-msg');
+        var dlPanel = document.getElementById('dl-panel');
+        msgEl.className = 'qc-msg';
+        dlPanel.style.display = 'none';
+
+        var raw = cdkInput.trim();
+        if (!raw) {
+          msgEl.textContent = '请输入订单收到的 SV4S 或 SV4P 专属卡密';
+          msgEl.className = 'qc-msg err';
+          return;
+        }
+        try {
+          var unwrapped = window.QuadrantCDK.unwrapMasterKey(raw, window.QC_SKILL_KEYMAP);
+          var payload = unwrapped.tier === 'pro' ? window.QC_SKILL_PAYLOAD_PRO : window.QC_SKILL_PAYLOAD_STD;
+          if (!payload || !payload.env) throw new Error('加密载荷未完成加载，请刷新页面重试');
+
+          msgEl.textContent = '正在本地解密验证完整性……';
+          var plainBytes = window.QuadrantCDK.envelopeDecrypt(unwrapped.masterKey, payload.env);
+          var gotSha = window.QuadrantCDK.sha256Hex(plainBytes);
+          if (gotSha !== payload.sha256) {
+            throw new Error('压缩包哈希校验未通过，请刷新后重试');
+          }
+
+          window.QuadrantCDK.activateCdk(PRODUCT_ID, raw);
+          var blob = new Blob([plainBytes], { type: 'application/zip' });
+          window.QuadrantUI.downloadBlob(blob, payload.filename);
+
+          var label = unwrapped.tier === 'pro' ? '建筑设计全栈大师包（全10套）' : '视觉排版精选包（4套）';
+          msgEl.textContent = '✓ 解密成功！已触发下载：' + payload.filename;
+          msgEl.className = 'qc-msg ok';
+          dlPanel.style.display = 'block';
+          dlPanel.innerHTML = '<strong>已授权：' + label + '</strong><br>文件大小：' + (plainBytes.length / 1024).toFixed(1) + ' KB · SHA-256 校验通过。<br>若浏览器未自动保存，请重新点击上方按钮再次下载。';
+
+          var badge = document.getElementById('lic-badge');
+          badge.textContent = '✓ 已解锁 ' + (unwrapped.tier === 'pro' ? '大师全集' : '精选包');
+          badge.className = 'qc-badge ' + (unwrapped.tier === 'pro' ? 'pro' : 'licensed');
+          window.QuadrantUI.toast('解密验证通过，正在保存 ZIP 安装包');
+        } catch (err) {
+          msgEl.textContent = err && err.message ? err.message : '卡密校验失败';
+          msgEl.className = 'qc-msg err';
+        }
+      }
+
+      document.getElementById('btn-unlock-dl').addEventListener('click', function () {
+        triggerDecryptDownload(document.getElementById('inp-vault-cdk').value);
+      });
+      document.getElementById('inp-vault-cdk').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') triggerDecryptDownload(ev.target.value);
+      });
+    })();
+  </script>
+</body>
+</html>

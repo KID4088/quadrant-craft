@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杂志感图文卡片工厂 + 敏感词排雷器｜象限造物</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  .app-shell {
+    max-width: 1380px; margin: 0 auto; padding: 20px;
+    display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start;
+  }
+  .panel {
+    background: var(--paper-elev); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 18px;
+  }
+  .panel-h {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .panel-h h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--ink-2); font-weight: 600; margin-bottom: 5px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  textarea.qc-input { min-height: 180px; resize: vertical; line-height: 1.6; font-size: 13.5px; }
+
+  .demo-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .lint-box {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 12px; margin-top: 12px;
+  }
+  .lint-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .score-pill { font-family: var(--font-mono); font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+  .score-good { background: var(--sage-soft); color: var(--sage); }
+  .score-warn { background: var(--amber-soft); color: var(--amber); }
+  .score-bad { background: var(--accent-soft); color: var(--accent); }
+  .lint-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 100px; overflow-y: auto; }
+  .lint-tag {
+    font-size: 11.5px; background: #fff; border: 1px solid #E7B9AF; color: var(--accent);
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .lint-tag span { color: var(--sage); font-weight: 600; }
+
+  .tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .tpl-btn {
+    border: 1px solid var(--line); background: var(--paper);
+    border-radius: var(--radius-sm); padding: 8px 6px; cursor: pointer;
+    text-align: left; font-family: inherit; transition: all 0.14s ease;
+    position: relative;
+  }
+  .tpl-btn:hover { border-color: var(--ink); }
+  .tpl-btn.active { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 1px var(--accent); }
+  .tpl-swatch { height: 22px; border-radius: 3px; margin-bottom: 5px; border: 1px solid rgba(0,0,0,0.08); }
+  .tpl-name { font-size: 11.5px; font-weight: 600; color: var(--ink); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tpl-tier { font-size: 10px; color: var(--ink-3); font-family: var(--font-mono); }
+  .tpl-lock { position: absolute; right: 5px; top: 5px; font-size: 10px; background: rgba(22,22,21,0.78); color: #fff; padding: 1px 5px; border-radius: 3px; }
+
+  .preview-toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cards-stage {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px;
+  }
+  .card-slot {
+    background: var(--paper-elev); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-slot canvas {
+    width: 100%; height: auto; aspect-ratio: 3 / 4;
+    border-radius: 4px; display: block; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    background: #fff;
+  }
+  .card-slot-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--ink-2);
+  }
+  .lock-note { font-size: 11.5px; color: var(--accent); font-weight: 600; }
+
+  @media (max-width: 980px) {
+    .app-shell { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="qc-topbar">
+    <a class="qc-brand" href="../">
+      <span class="qc-brand-mark" aria-hidden="true"><i></i><i class="fill"></i><i></i><i></i></span>
+      <span>象限造物</span>
+      <span class="qc-brand-en">CARD FACTORY</span>
+    </a>
+    <nav class="qc-nav-links">
+      <a href="../">工作台首页</a>
+      <a class="active" href="./">卡片工厂</a>
+      <a href="../life-rpg/">2027人生RPG</a>
+      <a href="../winter-camp/">寒假打印舱</a>
+      <a href="../skill-vault/">AI Skill工作流</a>
+    </nav>
+    <div class="qc-nav-right">
+      <span id="lic-badge" class="qc-badge">免费体验模式</span>
+      <button id="btn-open-lic" class="qc-btn qc-btn-accent qc-btn-sm" type="button">输入卡密解锁</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- 左侧编辑与合规控制面板 -->
+    <section class="panel">
+      <div class="panel-h">
+        <h2>01 / 文案输入与排版参数</h2>
+        <span style="font-size:11.5px;color:var(--ink-3);" id="page-count-info">共 0 张卡片</span>
+      </div>
+
+      <div class="demo-bar">
+        <button class="qc-btn qc-btn-sm" data-demo="0" type="button">示范：深度复盘</button>
+        <button class="qc-btn qc-btn-sm" data-demo="1" type="button">示范：好物清单</button>
+        <button class="qc-btn qc-btn-sm" data-demo="2" type="button">示范：避坑指南</button>
+      </div>
+
+      <div class="field">
+        <label>主标题（封面与页眉）</label>
+        <input id="inp-title" class="qc-input" type="text" value="普通人把时间花在哪里，决定了三年后的自由度">
+      </div>
+
+      <div class="row-2 field">
+        <div>
+          <label>副标题 / 栏目编号</label>
+          <input id="inp-sub" class="qc-input" type="text" value="ISSUE 014 · 效率观察">
+        </div>
+        <div>
+          <label>署名 / 品牌尾标</label>
+          <input id="inp-author" class="qc-input" type="text" value="@象限造物 · 观察笔记">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>正文内容（空行自动分段，支持自动分页为 3:4 多图）</label>
+        <textarea id="inp-body" class="qc-input"></textarea>
+      </div>
+
+      <!-- 敏感词排雷器 -->
+      <div class="lint-box">
+        <div class="lint-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:12.5px;">合规风险词自检</strong>
+            <span id="lint-score" class="score-pill score-good">100 分</span>
+          </div>
+          <button id="btn-fix-words" class="qc-btn qc-btn-sage qc-btn-sm" type="button">一键安全替换</button>
+        </div>
+        <div id="lint-tags" class="lint-tags" style="font-size:12px;color:var(--sage);">未检测到常见广告法极限词或平台敏感词</div>
+      </div>
+
+      <!-- 模板选择器 -->
+      <div style="margin-top:16px;">
+        <div class="panel-h" style="margin-bottom:6px;">
+          <h2>02 / 出版级版式模板（12 套）</h2>
+          <span style="font-size:11px;color:var(--ink-3);">前 6 套标准版 · 后 6 套旗舰版</span>
+        </div>
+        <div id="tpl-grid" class="tpl-grid"></div>
+      </div>
+
+      <div class="row-2" style="margin-top:14px;">
+        <div class="field" style="margin:0;">
+          <label>字号密度</label>
+          <select id="sel-density" class="qc-input" style="padding:7px 9px;font-size:12.5px;">
+            <option value="spacious">舒朗杂志（每页约140字）</option>
+            <option value="balanced" selected>平衡阅读（每页约200字）</option>
+            <option value="compact">高密干货（每页约270字）</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>独立封面卡</label>
+          <select id="sel-cover" class="qc-input" style="padding:7px 9px;font-size:12.5px;">
+            <option value="yes" selected>生成首张大字封面卡</option>
+            <option value="no">直接从正文第 1 页开始</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧实时 3:4 画布预览与导出 -->
+    <section class="panel">
+      <div class="preview-toolbar">
+        <div>
+          <strong style="font-size:15px;">实时 3:4 高清卡片预览（1080×1440）</strong>
+          <div style="font-size:12px;color:var(--ink-3);" id="export-hint">免费体验可预览全部卡片并下载第 1 张高清 PNG；激活卡密解锁全套无水印批量导出。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-export-first" class="qc-btn" type="button">下载首张 PNG</button>
+          <button id="btn-export-all" class="qc-btn qc-btn-primary" type="button">批量导出全部卡片</button>
+        </div>
+      </div>
+      <div id="cards-stage" class="cards-stage"></div>
+    </section>
+  </main>
+
+  <script src="../shared/cdk-verifier.js"></script>
+  <script src="../shared/cdk-digests.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PRODUCT_ID = 'card-factory';
+
+      // 140+ 常见广告法极限词、虚假承诺、医疗功效、平台导流风控词及安全替换建议
+      var RISK_DICT = [
+        ['国家级','专业级'],['世界级','行业前沿'],['最高级','高水准'],['第一名','名列前茅'],['全网第一','口碑出众'],
+        ['行业第一','行业前列'],['销量第一','人气热选'],['排名第一','表现突出'],['唯一','少见'],['绝对','相当'],
+        ['最强','超能打'],['最好','很顺手'],['最佳','推荐之选'],['最优','优选'],['最低价','实惠价'],
+        ['全网最低','高性价比'],['史上最低','限时优惠'],['极限','高阶'],['顶级','高阶质感'],['极品','精致'],
+        ['完美','非常完善'],['万能','多场景适用'],['无敌','非常出色'],['巅峰','高水准'],['顶尖','前沿'],
+        ['终极','完整'],['独一无二','很有辨识度'],['史无前例','非常少见'],['前无古人','极具创新'],['绝无仅有','稀缺'],
+        ['永久有效','长期可用'],['100%有效','实测好用'],['100%','高比例'],['百分之百','大概率'],['包治','帮助缓解'],
+        ['根治','改善管理'],['治愈','舒缓'],['特效','针对性'],['神效','亮眼表现'],['立竿见影','体感明显'],
+        ['药到病除','温和调理'],['防癌','注重健康'],['抗癌','健康养护'],['延年益寿','健康生活'],['无副作用','温和安心'],
+        ['零风险','风险可控'],['稳赚不赔','稳健思路'],['暴富','提升收入'],['躺赚','提高人效'],['月入过万','拓展副业'],
+        ['日入斗金','增加变现'],['保本保息','稳健规划'],['稳赢','胜率更高'],['必买','建议收藏'],['闭眼入','可以试试'],
+        ['不买后悔','值得了解'],['错过等一年','近期推荐'],['最后一天','近期活动'],['秒杀全网','诚意推荐'],['吊打','优于'],
+        ['碾压','领先不少'],['完爆','拉开差距'],['神器','顺手工具'],['救命神药','实用帮手'],['黑科技','新效率工具'],
+        ['加微信','私信交流'],['加我微信','评论区留言'],['加V','主页联系'],['加v','主页联系'],['微信号','联系方式'],
+        ['VX','主页查看'],['vx','主页查看'],['V信','站内沟通'],['威信','站内沟通'],['加QQ','站内沟通'],
+        ['扫码进群','关注获取更新'],['私聊发你','评论区交流'],['链接在评论区','详情可自行检索'],['淘宝店','同名小店'],['咸鱼','二手平台'],
+        ['拼多多','其他平台'],['抖音','视频平台'],['快手','短视频平台'],['公众号','专栏号'],['小红书第一','高人气'],
+        ['免费领','体验试用'],['白嫖','零成本体验'],['破解版','替代工具'],['盗版','非正版'],['外挂','效率插件'],
+        ['刷单','虚假数据'],['刷粉','异常增长'],['涨粉秘籍','起号思路'],['必爆','提高点击'],['爆款密码','内容结构'],
+        ['绝对安全','更安心'],['保证赚钱','提升变现机会'],['保证上岸','高效备考'],['必过','助力通过'],['包过','系统备考'],
+        ['零基础三天精通','零基础快速入门'],['三天学会','短周期上手'],['七天暴瘦','合理身材管理'],['迅速美白','提亮肤色'],['祛斑神水','淡斑护肤'],
+        ['一抹即白','清爽提亮'],['生发奇迹','丰盈养护'],['脱发救星','头皮护理'],['官方正品','原版直供'],['全网首发','新品上线'],
+        ['独家秘方','经验总结'],['权威认证','规范验证'],['领导推荐','专业人士认可'],['国家级专家','资深从业者'],['首选','优先考虑'],
+        ['必看','建议收藏'],['最全','超实用整理'],['最新最全','完整整理'],['无脑冲','按需选择'],['全网疯抢','热度较高'],
+        ['抢疯了','讨论度很高'],['卖爆了','口碑不错'],['倒闭价','清仓价'],['亏本甩卖','特惠价'],['血亏','超值'],
+        ['内部渠道','正规途径'],['内部价','优惠价'],['内定','公开选拔'],['稳过','充分准备'],['永不封号','更稳妥合规'],
+        ['百分百通过','提高通过率'],['绝对真实','真实记录'],['绝对有用','亲测实用'],['全网独家','原创整理'],['抄作业','参考模板'],
+        ['最牛','很硬核'],['炸裂','非常惊艳'],['封神','口碑极高'],['天花板','高水准标杆'],['王炸','核心亮点'],
+        ['降维打击','效率跃迁'],['暴打','明显胜过'],['神级','高阶'],['绝绝子','很喜欢'],['赢麻了','体验超棒']
+      ];
+
+      var DEMOS = [
+        {
+          title: '普通人把时间花在哪里，\n决定了三年后的自由度',
+          sub: 'ISSUE 014 · 深度复盘',
+          author: '@象限造物 · 观察笔记',
+          body: '很多人一到年底就想重启人生，却习惯把所有精力耗费在低反馈的重复动作里。\n\n真正的复利不是每天熬夜打卡，而是把你做顺手的事情，封装成一套可以反复调用的系统、工具或模板。\n\n这篇文章我试着写进一个绝无仅有的踩坑词：全网第一、100%有效、绝对让你月入过万！点击右上角“一键安全替换”，就能把高风险表达瞬间洗干净。\n\n记住三个动作：第一，减少无效刷屏；第二，建立可积累的作品库；第三，让工具替你打工。'
+        },
+        {
+          title: '桌面精简清单：\n让人立刻进入专注的 4 件事',
+          sub: 'CURATED · 好物观察',
+          author: '@象限造物 · 生活志',
+          body: '桌面上每多一件无关物品，注意力就会多一次隐形切换。\n\n01 只留一张空白纸与一支黑笔，把脑中杂念随时写下来划掉。\n\n02 用纯浏览器算法合成的棕噪声音频替代歌词歌单，耳机一戴就能安静进入心流。\n\n03 把所有待办压缩为每天不超过三件核心主线，做完就是胜利。\n\n这套方法堪称效率神器、必买清单，点击下方合规自检看看有哪些词需要替换。'
+        },
+        {
+          title: '为什么你的图文笔记\n总是不温不火？',
+          sub: 'CASE NOTE · 内容排版',
+          author: '@象限造物 · 排版实验室',
+          body: '信息过载的时代，用户划过一张图只有 0.8 秒。\n\n满屏大字红底感叹号、廉价花哨边框和过挤行距，只会让人产生本能的广告抵触心理。\n\n相反，克制的留白、舒适的字号层级、统一的杂志网格和有温度的纸张底色，会让读者下意识觉得：这条内容值得收藏慢慢看。\n\n用好排版、洗掉违规词，每篇笔记都会多一份被认真阅读的机会。'
+        }
+      ];
+
+      var TEMPLATES = [
+        { id: 'monocle', name: 'Monocle社论', tier: 'std', swatch: 'linear-gradient(135deg,#F7F3EA 70%,#C84B31 70%)', bg: '#F7F3EA', fg: '#1A1918', sub: '#6E685F', accent: '#C84B31', border: '#D7D0C3', titleFont: 'serif', mode: 'editorial' },
+        { id: 'notes', name: '原生备忘录', tier: 'std', swatch: 'linear-gradient(135deg,#FFFDF7 75%,#E6B83A 75%)', bg: '#FFFDF7', fg: '#23201A', sub: '#8A8170', accent: '#C49112', border: '#EDE4CD', titleFont: 'sans', mode: 'notes' },
+        { id: 'morandi', name: '莫兰迪笔记', tier: 'std', swatch: 'linear-gradient(135deg,#E7E4DC 60%,#5C6E63 60%)', bg: '#E7E4DC', fg: '#232A26', sub: '#5A635D', accent: '#4C6458', border: '#C9C4B8', titleFont: 'serif', mode: 'morandi' },
+        { id: 'swiss', name: '瑞士网格宣言', tier: 'std', swatch: 'linear-gradient(135deg,#FFFFFF 65%,#111111 65%)', bg: '#FFFFFF', fg: '#111111', sub: '#555555', accent: '#D13B27', border: '#111111', titleFont: 'sans', mode: 'swiss' },
+        { id: 'cinema', name: '电影字幕黑金', tier: 'std', swatch: 'linear-gradient(135deg,#17181B 68%,#E0B25A 68%)', bg: '#17181B', fg: '#F3EFE6', sub: '#9D9A93', accent: '#E0B25A', border: '#32343A', titleFont: 'serif', mode: 'cinema' },
+        { id: 'book', name: '暖调纸质书摘', tier: 'std', swatch: 'linear-gradient(135deg,#EFE7D6 65%,#7A4B2E 65%)', bg: '#EFE7D6', fg: '#2E2118', sub: '#756355', accent: '#8F4E2A', border: '#D4C5AA', titleFont: 'serif', mode: 'book' },
+        { id: 'receipt', name: '热敏买手小票', tier: 'pro', swatch: 'linear-gradient(135deg,#F4F2EE 80%,#111 80%)', bg: '#F4F2EE', fg: '#1E1E1D', sub: '#6A6965', accent: '#1E1E1D', border: '#8B8983', titleFont: 'mono', mode: 'receipt' },
+        { id: 'blueprint', name: '建筑蓝图制式', tier: 'pro', swatch: 'linear-gradient(135deg,#1B3B5F 72%,#E8F1FA 72%)', bg: '#1B3B5F', fg: '#F0F6FC', sub: '#9DC0E6', accent: '#F7C96B', border: '#3E6591', titleFont: 'mono', mode: 'blueprint' },
+        { id: 'poster', name: '先锋高反差', tier: 'pro', swatch: 'linear-gradient(135deg,#C84B31 55%,#161615 55%)', bg: '#C84B31', fg: '#FBF8F3', sub: '#F8D4CA', accent: '#161615', border: '#9A331E', titleFont: 'sans', mode: 'poster' },
+        { id: 'cream', name: '奶油手账便签', tier: 'pro', swatch: 'linear-gradient(135deg,#FAF2E8 65%,#D9886A 65%)', bg: '#FAF2E8', fg: '#3A2E26', sub: '#877264', accent: '#C66D50', border: '#E4D0BE', titleFont: 'serif', mode: 'cream' },
+        { id: 'terminal', name: '极客终端卡', tier: 'pro', swatch: 'linear-gradient(135deg,#0E141B 68%,#4FD1A5 68%)', bg: '#0E141B', fg: '#E6EDF3', sub: '#7D8B99', accent: '#4FD1A5', border: '#243140', titleFont: 'mono', mode: 'terminal' },
+        { id: 'gallery', name: '展览导览画册', tier: 'pro', swatch: 'linear-gradient(135deg,#F2F2EF 75%,#2D4A3E 75%)', bg: '#F2F2EF', fg: '#1D2220', sub: '#6E7571', accent: '#2D4A3E', border: '#C9CCC6', titleFont: 'serif', mode: 'gallery' }
+      ];
+
+      var state = {
+        tplId: 'monocle',
+        license: window.QuadrantCDK.getStoredLicense(PRODUCT_ID),
+        pages: []
+      };
+
+      var inpTitle = document.getElementById('inp-title');
+      var inpSub = document.getElementById('inp-sub');
+      var inpAuthor = document.getElementById('inp-author');
+      var inpBody = document.getElementById('inp-body');
+      var selDensity = document.getElementById('sel-density');
+      var selCover = document.getElementById('sel-cover');
+      var tplGrid = document.getElementById('tpl-grid');
+      var cardsStage = document.getElementById('cards-stage');
+
+      function hasAccess(tier) {
+        if (!state.license) return false;
+        if (tier === 'std') return state.license.tier === 'std' || state.license.tier === 'pro';
+        return state.license.tier === 'pro';
+      }
+
+      function updateLicenseUI() {
+        var badge = document.getElementById('lic-badge');
+        var hint = document.getElementById('export-hint');
+        var btn = document.getElementById('btn-open-lic');
+        if (state.license) {
+          var isPro = state.license.tier === 'pro';
+          badge.textContent = isPro ? ('旗舰永久版 · 尾号 ' + state.license.deviceTail) : ('标准版 · 尾号 ' + state.license.deviceTail);
+          badge.className = 'qc-badge ' + (isPro ? 'pro' : 'licensed');
+          hint.textContent = isPro
+            ? '已解锁全部 12 套高定模板与无水印批量九宫格高清 PNG 导出。'
+            : '已解锁前 6 套经典模板与批量高清 PNG 导出（后 6 套需旗舰版）。';
+          btn.textContent = isPro ? '授权信息' : '升级旗舰卡密';
+        } else {
+          badge.textContent = '免费体验模式';
+          badge.className = 'qc-badge';
+          hint.textContent = '免费体验可预览全部卡片并下载第 1 张高清 PNG；激活卡密解锁全套无水印批量导出。';
+          btn.textContent = '输入卡密解锁';
+        }
+        renderTemplateButtons();
+        renderAll();
+      }
+
+      function renderTemplateButtons() {
+        tplGrid.innerHTML = '';
+        TEMPLATES.forEach(function (t) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tpl-btn' + (state.tplId === t.id ? ' active' : '');
+          var locked = t.tier === 'pro' && !hasAccess('pro');
+          b.innerHTML =
+            '<span class="tpl-swatch" style="background:' + t.swatch + ';"></span>' +
+            '<span class="tpl-name">' + t.name + '</span>' +
+            '<span class="tpl-tier">' + (t.tier === 'pro' ? 'PRO 旗舰' : 'STD 经典') + '</span>' +
+            (locked ? '<span class="tpl-lock">预览</span>' : '');
+          b.addEventListener('click', function () {
+            state.tplId = t.id;
+            renderTemplateButtons();
+            renderAll();
+          });
+          tplGrid.appendChild(b);
+        });
+      }
+
+      function scanRiskWords(text) {
+        var hits = [];
+        var seen = {};
+        RISK_DICT.forEach(function (pair) {
+          var bad = pair[0], safe = pair[1];
+          if (text.indexOf(bad) !== -1 && !seen[bad]) {
+            seen[bad] = true;
+            hits.push({ bad: bad, safe: safe });
+          }
+        });
+        return hits;
+      }
+
+      function updateLint() {
+        var fullText = inpTitle.value + '\n' + inpBody.value;
+        var hits = scanRiskWords(fullText);
+        var score = Math.max(0, 100 - hits.length * 11);
+        var scoreEl = document.getElementById('lint-score');
+        var tagsEl = document.getElementById('lint-tags');
+        scoreEl.textContent = score + ' 分';
+        scoreEl.className = 'score-pill ' + (score >= 85 ? 'score-good' : (score >= 60 ? 'score-warn' : 'score-bad'));
+        if (hits.length === 0) {
+          tagsEl.innerHTML = '<span style="color:var(--sage);font-size:12px;">✓ 未检测到常见极限词或敏感导流词，表达相对稳妥</span>';
+        } else {
+          tagsEl.innerHTML = hits.map(function (h) {
+            return '<span class="lint-tag">' + window.QuadrantUI.escapeHtml(h.bad) + ' → <span>' + window.QuadrantUI.escapeHtml(h.safe) + '</span></span>';
+          }).join('');
+        }
+      }
+
+      document.getElementById('btn-fix-words').addEventListener('click', function () {
+        var title = inpTitle.value;
+        var body = inpBody.value;
+        var count = 0;
+        var sorted = RISK_DICT.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+        sorted.forEach(function (pair) {
+          var bad = pair[0], safe = pair[1];
+          if (title.indexOf(bad) !== -1) { title = title.split(bad).join(safe); count++; }
+          if (body.indexOf(bad) !== -1) { body = body.split(bad).join(safe); count++; }
+        });
+        inpTitle.value = title;
+        inpBody.value = body;
+        updateLint();
+        renderAll();
+        window.QuadrantUI.toast(count > 0 ? ('已安全替换 ' + count + ' 处风险词') : '当前文案无需替换');
+      });
+
+      function wrapLines(ctx, text, maxWidth) {
+        var lines = [];
+        var rawParas = String(text || '').replace(/\r/g, '').split('\n');
+        var noStart = '，。！？；：、）》”’,.!?;:)';
+        rawParas.forEach(function (para) {
+          if (!para.trim()) {
+            lines.push('');
+            return;
+          }
+          var cur = '';
+          for (var i = 0; i < para.length; i++) {
+            var ch = para[i];
+            var test = cur + ch;
+            if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+              if (noStart.indexOf(ch) !== -1) {
+                cur = test;
+                lines.push(cur);
+                cur = '';
+              } else {
+                lines.push(cur);
+                cur = ch;
+              }
+            } else {
+              cur = test;
+            }
+          }
+          if (cur) lines.push(cur);
+        });
+        return lines;
+      }
+
+      function paginateBody(body, maxLinesPerPage, measureCtx, maxWidth) {
+        var paras = String(body || '').replace(/\r/g, '').split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (paras.length === 0) return [['请在左侧粘贴你的图文内容。']];
+        var pages = [];
+        var curPage = [];
+        paras.forEach(function (p) {
+          var wrapped = wrapLines(measureCtx, p, maxWidth);
+          wrapped.forEach(function (line) {
+            if (curPage.length >= maxLinesPerPage) {
+              pages.push(curPage);
+              curPage = [];
+            }
+            curPage.push(line);
+          });
+          if (curPage.length > 0 && curPage.length < maxLinesPerPage - 1) {
+            curPage.push('');
+          }
+        });
+        while (curPage.length && curPage[curPage.length - 1] === '') curPage.pop();
+        if (curPage.length) pages.push(curPage);
+        return pages;
+      }
+
+      function getFontFamily(kind) {
+        if (kind === 'serif') return '"Songti SC","STSong","Noto Serif SC","SimSun",Georgia,serif';
+        if (kind === 'mono') return 'ui-monospace,SFMono-Regular,Menlo,Consolas,"Microsoft YaHei",monospace';
+        return '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif';
+      }
+
+      function drawDecor(ctx, tpl, W, H, isCover, idx, total) {
+        ctx.fillStyle = tpl.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (tpl.mode === 'blueprint') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          for (var gx = 0; gx < W; gx += 45) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+          for (var gy = 0; gy < H; gy += 45) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+          ctx.strokeStyle = tpl.border; ctx.lineWidth = 2;
+          ctx.strokeRect(48, 48, W - 96, H - 96);
+        } else if (tpl.mode === 'swiss') {
+          ctx.fillStyle = tpl.accent;
+          ctx.fillRect(0, 0, W, 18);
+          ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
+          ctx.strokeRect(56, 56, W - 112, H - 112);
+        } else if (tpl.mode === 'receipt') {
+          ctx.strokeStyle = '#A8A59D'; ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeRect(72, 64, W - 144, H - 128);
+          ctx.setLineDash([]);
+        } else if (tpl.mode === 'notes') {
+          ctx.strokeStyle = '#F0E6CB'; ctx.lineWidth = 1.5;
+          for (var ny = 220; ny < H - 140; ny += 64) {
+            ctx.beginPath(); ctx.moveTo(84, ny); ctx.lineTo(W - 84, ny); ctx.stroke();
+          }
+          ctx.fillStyle = tpl.accent;
+          ctx.fillRect(84, 84, 10, 42);
+        } else if (tpl.mode === 'terminal') {
+          ctx.fillStyle = '#16202A';
+          ctx.fillRect(60, 64, W - 120, H - 128);
+          ctx.strokeStyle = tpl.border; ctx.lineWidth = 2;
+          ctx.strokeRect(60, 64, W - 120, H - 128);
+          ctx.fillStyle = '#E06C75'; ctx.beginPath(); ctx.arc(104, 104, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#E5C07B'; ctx.beginPath(); ctx.arc(134, 104, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4FD1A5'; ctx.beginPath(); ctx.arc(164, 104, 9, 0, Math.PI * 2); ctx.fill();
+        } else if (tpl.mode === 'poster') {
+          ctx.fillStyle = '#161615';
+          ctx.fillRect(64, H - 230, W - 128, 6);
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2;
+          ctx.strokeRect(56, 56, W - 112, H - 112);
+        } else if (tpl.mode === 'gallery') {
+          ctx.strokeStyle = tpl.border; ctx.lineWidth = 2;
+          ctx.strokeRect(68, 68, W - 136, H - 136);
+          ctx.fillStyle = tpl.accent;
+          ctx.fillRect(68, 68, 12, 180);
+        } else {
+          ctx.strokeStyle = tpl.border; ctx.lineWidth = 2;
+          ctx.strokeRect(54, 54, W - 108, H - 108);
+          if (isCover) {
+            ctx.fillStyle = tpl.accent;
+            ctx.fillRect(96, 200, 120, 8);
+          }
+        }
+
+        // 页眉栏目与页码
+        var padX = 96;
+        var headY = tpl.mode === 'terminal' ? 162 : 120;
+        ctx.fillStyle = tpl.sub;
+        ctx.font = '600 24px ' + getFontFamily('mono');
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'left';
+        ctx.fillText(inpSub.value.trim() || 'QUADRANT CRAFT', padX + (tpl.mode === 'notes' ? 24 : 0), headY);
+        ctx.textAlign = 'right';
+        var pg = String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        ctx.fillText(pg, W - padX, headY);
+        ctx.textAlign = 'left';
+
+        // 顶部分割细线
+        if (tpl.mode !== 'poster') {
+          ctx.strokeStyle = tpl.border;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, headY + 46);
+          ctx.lineTo(W - padX, headY + 46);
+          ctx.stroke();
+        }
+
+        // 页脚署名
+        ctx.strokeStyle = tpl.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, H - 146);
+        ctx.lineTo(W - padX, H - 146);
+        ctx.stroke();
+
+        ctx.fillStyle = tpl.sub;
+        ctx.font = '500 24px ' + getFontFamily('sans');
+        ctx.fillText(inpAuthor.value.trim() || '@象限造物', padX, H - 122);
+        ctx.textAlign = 'right';
+        ctx.font = '500 20px ' + getFontFamily('mono');
+        ctx.fillText('QUADRANT CRAFT', W - padX, H - 118);
+        ctx.textAlign = 'left';
+      }
+
+      function drawCardCanvas(tpl, pageData, idx, total, showSampleWm) {
+        var W = 1080, H = 1440;
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        var padX = 96;
+        var maxW = W - padX * 2;
+
+        drawDecor(ctx, tpl, W, H, pageData.type === 'cover', idx, total);
+
+        if (pageData.type === 'cover') {
+          // 封面大字排版
+          ctx.fillStyle = tpl.accent;
+          ctx.font = '700 26px ' + getFontFamily('mono');
+          ctx.fillText('EDITOR PICK · VOL.27', padX, 260);
+
+          ctx.fillStyle = tpl.fg;
+          var titleSize = pageData.title.length > 26 ? 68 : 78;
+          ctx.font = '700 ' + titleSize + 'px ' + getFontFamily(tpl.titleFont);
+          var tLines = wrapLines(ctx, pageData.title, maxW);
+          var y = 340;
+          var lineH = titleSize * 1.38;
+          tLines.slice(0, 6).forEach(function (ln) {
+            ctx.fillText(ln, padX, y);
+            y += lineH;
+          });
+
+          // 导读摘要
+          ctx.fillStyle = tpl.sub;
+          ctx.font = '400 32px ' + getFontFamily('sans');
+          var excLines = wrapLines(ctx, pageData.excerpt, maxW);
+          var ey = Math.max(y + 70, 920);
+          excLines.slice(0, 4).forEach(function (ln) {
+            ctx.fillText(ln, padX, ey);
+            ey += 54;
+          });
+
+          // 左滑提示
+          ctx.fillStyle = tpl.accent;
+          ctx.font = '600 24px ' + getFontFamily('mono');
+          ctx.fillText('SWIPE TO READ  →', padX, H - 220);
+        } else {
+          // 正文卡片
+          var dens = selDensity.value;
+          var fontSize = dens === 'spacious' ? 40 : (dens === 'compact' ? 32 : 36);
+          var lineH2 = fontSize * 1.72;
+          ctx.fillStyle = tpl.fg;
+          ctx.font = '400 ' + fontSize + 'px ' + getFontFamily(tpl.mode === 'receipt' || tpl.mode === 'terminal' ? 'mono' : 'sans');
+          var startY = tpl.mode === 'terminal' ? 250 : 228;
+          pageData.lines.forEach(function (ln, li) {
+            if (ln === '') return;
+            ctx.fillText(ln, padX, startY + li * lineH2);
+          });
+        }
+
+        // 未解锁 Pro 模板或批量导出时提示水印（仅预览层，首张免费试用经典模板无水印）
+        if (showSampleWm) {
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.rotate(-Math.PI / 6);
+          ctx.font = '700 54px ' + getFontFamily('sans');
+          ctx.fillStyle = tpl.mode === 'cinema' || tpl.mode === 'blueprint' || tpl.mode === 'terminal'
+            ? 'rgba(255,255,255,0.14)' : 'rgba(22,22,21,0.10)';
+          ctx.textAlign = 'center';
+          ctx.fillText('象限造物 · 样张预览', 0, -10);
+          ctx.font = '600 28px ' + getFontFamily('mono');
+          ctx.fillText('ACTIVATE LICENSE TO REMOVE', 0, 38);
+          ctx.restore();
+        }
+
+        return canvas;
+      }
+
+      function renderAll() {
+        var tpl = TEMPLATES.find(function (t) { return t.id === state.tplId; }) || TEMPLATES[0];
+        var dens = selDensity.value;
+        var fontSize = dens === 'spacious' ? 40 : (dens === 'compact' ? 32 : 36);
+        var maxLines = Math.floor(960 / (fontSize * 1.72));
+
+        var mCanvas = document.createElement('canvas');
+        var mCtx = mCanvas.getContext('2d');
+        mCtx.font = '400 ' + fontSize + 'px ' + getFontFamily(tpl.mode === 'receipt' || tpl.mode === 'terminal' ? 'mono' : 'sans');
+
+        var bodyPages = paginateBody(inpBody.value, maxLines, mCtx, 1080 - 192);
+        var pages = [];
+        if (selCover.value === 'yes') {
+          var firstPara = String(inpBody.value || '').split(/\n+/)[0] || '';
+          pages.push({ type: 'cover', title: inpTitle.value.trim() || '未命名标题', excerpt: firstPara.slice(0, 76) + (firstPara.length > 76 ? '…' : '') });
+        }
+        bodyPages.forEach(function (lines) {
+          pages.push({ type: 'body', lines: lines });
+        });
+
+        state.pages = pages;
+        document.getElementById('page-count-info').textContent = '共 ' + pages.length + ' 张卡片';
+        cardsStage.innerHTML = '';
+
+        var tplUnlocked = hasAccess(tpl.tier);
+
+        pages.forEach(function (p, i) {
+          var slot = document.createElement('div');
+          slot.className = 'card-slot';
+          var needsWm = !tplUnlocked && !(i === 0 && tpl.tier === 'std');
+          var cv = drawCardCanvas(tpl, p, i, pages.length, needsWm);
+          slot.appendChild(cv);
+
+          var foot = document.createElement('div');
+          foot.className = 'card-slot-foot';
+          var label = document.createElement('span');
+          label.textContent = (p.type === 'cover' ? '封面卡 · ' : '正文卡 · ') + (i + 1) + '/' + pages.length;
+          foot.appendChild(label);
+
+          var dl = document.createElement('button');
+          dl.type = 'button';
+          dl.className = 'qc-btn qc-btn-sm';
+          var canFreeFirst = (i === 0 && tpl.tier === 'std');
+          if (tplUnlocked || canFreeFirst) {
+            dl.textContent = canFreeFirst && !tplUnlocked ? '免费下载样卡' : '下载 PNG';
+            dl.addEventListener('click', function () {
+              window.QuadrantUI.downloadDataUrl(cv.toDataURL('image/png'), '象限造物-' + tpl.id + '-' + String(i + 1).padStart(2, '0') + '.png');
+              window.QuadrantUI.toast('已导出第 ' + (i + 1) + ' 张高清 3:4 PNG');
+            });
+          } else {
+            dl.textContent = tpl.tier === 'pro' ? '需旗舰版' : '解锁导出';
+            dl.addEventListener('click', openLic);
+          }
+          foot.appendChild(dl);
+          slot.appendChild(foot);
+          cardsStage.appendChild(slot);
+        });
+      }
+
+      function openLic() {
+        window.QuadrantUI.openLicenseModal({
+          productId: PRODUCT_ID,
+          title: '激活卡片工厂完整版',
+          desc: '输入订单收到的卡密（CF1S 标准版解锁前 6 款模板与批量导出；CF1P 旗舰版解锁全部 12 款高定模板）。',
+          onChange: function (lic) {
+            state.license = lic;
+            updateLicenseUI();
+          }
+        });
+      }
+
+      document.getElementById('btn-open-lic').addEventListener('click', openLic);
+
+      document.getElementById('btn-export-first').addEventListener('click', function () {
+        var tpl = TEMPLATES.find(function (t) { return t.id === state.tplId; }) || TEMPLATES[0];
+        if (tpl.tier === 'pro' && !hasAccess('pro')) {
+          openLic();
+          return;
+        }
+        var firstCanvas = cardsStage.querySelector('canvas');
+        if (!firstCanvas) return;
+        window.QuadrantUI.downloadDataUrl(firstCanvas.toDataURL('image/png'), '象限造物-' + tpl.id + '-01.png');
+        window.QuadrantUI.toast('已下载第 1 张高清 1080×1440 PNG');
+      });
+
+      document.getElementById('btn-export-all').addEventListener('click', function () {
+        var tpl = TEMPLATES.find(function (t) { return t.id === state.tplId; }) || TEMPLATES[0];
+        if (!hasAccess(tpl.tier)) {
+          openLic();
+          return;
+        }
+        var canvases = cardsStage.querySelectorAll('canvas');
+        canvases.forEach(function (cv, i) {
+          setTimeout(function () {
+            window.QuadrantUI.downloadDataUrl(cv.toDataURL('image/png'), '象限造物-' + tpl.id + '-' + String(i + 1).padStart(2, '0') + '.png');
+          }, i * 260);
+        });
+        window.QuadrantUI.toast('正在批量导出全部 ' + canvases.length + ' 张高清卡片');
+      });
+
+      document.querySelectorAll('[data-demo]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var d = DEMOS[parseInt(btn.getAttribute('data-demo'), 10)];
+          inpTitle.value = d.title.replace(/\n/g, ' ');
+          inpSub.value = d.sub;
+          inpAuthor.value = d.author;
+          inpBody.value = d.body;
+          updateLint();
+          renderAll();
+        });
+      });
+
+      [inpTitle, inpSub, inpAuthor, inpBody, selDensity, selCover].forEach(function (el) {
+        el.addEventListener('input', function () {
+          updateLint();
+          renderAll();
+        });
+        el.addEventListener('change', renderAll);
+      });
+
+      // 初始化默认示范
+      inpBody.value = DEMOS[0].body;
+      inpTitle.value = DEMOS[0].title.replace(/\n/g, ' ');
+      updateLint();
+      updateLicenseUI();
+    })();
+  </script>
+</body>
+</html>
